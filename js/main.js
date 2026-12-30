@@ -329,7 +329,7 @@
 
   /* ---------- photos: swipe, drag or use the buttons ---------- */
   {
-    const film = $('#film'), prev = $('#film-prev'), next = $('#film-next'), shots = $$('figure', film);
+    const film = $('#film'), prev = $('#film-prev'), next = $('#film-next'), shots = $$('.post', film);
     const inset = () => parseFloat(getComputedStyle(film).paddingLeft);
     const go = step => {
       const now = film.scrollLeft + inset() + 4, starts = shots.map(f => f.offsetLeft - film.offsetLeft);
@@ -353,44 +353,16 @@
     film.addEventListener('dragstart', e => e.preventDefault());
   }
 
-  /* ---------- contact: the car leaves with your message ---------- */
+  /* ---------- contact: the same road at dusk ---------- */
   {
     const canvas = $('#dusk'), scene = new Scene(canvas, { dusk: true }), s = scene.s, drive = driver(scene);
-    let v = 0, leaving = false, half = false, dirty = true;
+    let half = false, dirty = true;
     s.carX = scene.home; scene.draw();
     whileVisible(canvas, (dt, t, dy) => {
-      const resting = !leaving && dy === 0;
-      if (resting && calm && !dirty) return;
-      if (resting && !dirty && (half = !half)) return;
-      dirty = false;
-      if (leaving && s.carX < scene.vis + 300) { v += 1100 * dt; s.carX += v * dt; s.spin += v * dt / 33; drive(dt, t, 0, v); }
-      else drive(dt, t, calm ? 0 : dy * .5, 0);
-      scene.draw();
+      if (dy === 0 && !dirty && (calm || (half = !half))) return;
+      dirty = false; drive(dt, t, calm ? 0 : dy * .5, 0); scene.draw();
     }, '0px');
-    addEventListener('resize', () => { if (scene.resize()) { if (!leaving) s.carX = scene.home; dirty = true; scene.draw(); } });
+    addEventListener('resize', () => { if (scene.resize()) { s.carX = scene.home; dirty = true; scene.draw(); } });
     document.fonts?.ready.then(() => { dirty = true; scene.draw(); });
-
-    const form = $('#form'), send = $('#send'), result = $('#result');
-    form.addEventListener('submit', async e => {
-      e.preventDefault();
-      const email = form.email.value.trim(), preview = document.documentElement.hasAttribute('data-preview');
-      send.disabled = true; send.textContent = 'Sending'; result.textContent = '';
-      try {
-        if (preview) await new Promise(r => setTimeout(r, 700));
-        else {
-          const answer = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
-          if (answer.status === 422) { send.disabled = false; send.textContent = 'Send message'; result.textContent = 'That email address does not look right. Check it and send again.'; return; }
-          // Formspree may want its own CAPTCHA page first. Then the message goes the ordinary way, like a form without this script.
-          if (answer.status >= 400 && answer.status < 500) { form.submit(); return; }
-          if (!answer.ok) throw new Error(answer.status);
-        }
-        form.reset(); leaving = true; wake();
-        result.textContent = preview ? 'This is a preview, so nothing was sent. On the live site your message goes to Bram.' : `Sent. Bram will reply to ${email}.`;
-        send.textContent = 'Message sent';
-      } catch {
-        send.disabled = false; send.textContent = 'Send message';
-        result.textContent = 'Your message did not go through. Check your connection and try again, or write to bramasthanarendra@gmail.com.';
-      }
-    });
   }
 })();

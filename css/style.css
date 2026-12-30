@@ -26,7 +26,7 @@ ul, ol { list-style: none; }
 img, svg, canvas { display: block; max-width: 100%; }
 img { height: auto; }
 a { color: inherit; }
-button, input, textarea { font: inherit; color: inherit; }
+button { font: inherit; color: inherit; }
 button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
 
@@ -42,11 +42,11 @@ h3 { font-size: clamp(30px, 3.300vw, 46px); font-weight: 850; line-height: 1.05;
 
 /* Links are underlined with a lane marking. It starts moving when you point at it. */
 .go { display: flex; flex-wrap: wrap; gap: 6px 26px; }
-.go a, .social a, .contact-copy p a {
+.go a {
   font-weight: 650; text-decoration: none; padding: 9px 0 8px;
   background: linear-gradient(90deg, var(--lane, var(--yellow)) 64%, transparent 0) 0 100% / 22px 5px round no-repeat;
 }
-.go a:hover, .social a:hover, .contact-copy p a:hover, .go a:focus-visible, .social a:focus-visible { animation: lane 30s linear infinite; }
+.go a:hover, .go a:focus-visible { animation: lane 30s linear infinite; }
 @keyframes lane { to { background-position-x: 1320px; } }
 
 /* Buttons are small road signs: a plate with a line just inside the edge. */
@@ -238,30 +238,42 @@ h3 { font-size: clamp(30px, 3.300vw, 46px); font-weight: 850; line-height: 1.05;
 .js .route li:not(.passed) h3 { color: #4b8260; }
 .route p { margin-top: 6px; }
 .route b { display: block; font-size: 22px; font-weight: 800; line-height: 1.25; }
-.route .sign-btn { margin-top: 18px; }
 .road-edge { fill: none; stroke: var(--white); }
 .road-tar { fill: none; stroke: var(--asphalt); }
 .road-lane { fill: none; stroke: var(--yellow); stroke-dasharray: 22 20; }
 
 /* ---------- communities ---------- */
-.communities { padding-top: clamp(80px, 9vw, 140px); padding-bottom: clamp(60px, 7vw, 110px); }
+.communities { padding-top: clamp(80px, 9vw, 140px); }
 .groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px clamp(32px, 6vw, 96px); margin-top: clamp(32px, 4vw, 56px); }
 .groups dt { font-size: clamp(24px, 2.200vw, 30px); font-weight: 850; letter-spacing: -.015em; line-height: 1.2; }
 .groups dd { max-width: 32em; }
 .groups b { display: block; font-weight: 650; }
-.film { display: flex; gap: 16px; margin-top: clamp(40px, 5vw, 72px); padding-inline: max(var(--gutter), (100vw - 1240px) / 2); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: max(var(--gutter), (100vw - 1240px) / 2); scrollbar-width: none; cursor: grab; }
+/* Photos are road signs as well: the plate from the gantry, on two posts, along one verge. The kerb scrolls with them. */
+.film {
+  display: flex; gap: clamp(24px, 3.200vw, 48px); margin-top: clamp(40px, 5vw, 72px); padding-inline: max(var(--gutter), (100vw - 1240px) / 2); padding-bottom: 30px;
+  background:
+    repeating-linear-gradient(110deg, var(--night) 0 43.230px, var(--white) 43.230px 86.450px) 0 100% / 92px 12px repeat-x local,
+    linear-gradient(var(--leaf), var(--leaf)) 0 100% / 100% 46px no-repeat local;
+  overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: max(var(--gutter), (100vw - 1240px) / 2); scrollbar-width: none; cursor: grab;
+}
 .film::-webkit-scrollbar { display: none; }
 .film.held { cursor: grabbing; scroll-snap-type: none; }
-.film figure { flex: none; scroll-snap-align: start; }
-.film img { width: auto; max-width: none; height: clamp(240px, 32vw, 440px); user-select: none; -webkit-user-drag: none; }
-.film figcaption { margin-top: 10px; font-size: 16px; color: var(--muted); }
-.film-nav { display: flex; gap: 12px; margin-top: 20px; }
-.film-nav button { padding: 13px 18px 9px; border: 2px solid var(--ink); border-radius: 9px; background: none; font-weight: 700; font-size: 16px; line-height: 1.2; transition: background-color .15s, color .15s; }
-.film-nav button:hover { background: var(--ink); color: var(--white); }
-.film-nav button:disabled { opacity: .35; cursor: default; background: none; color: var(--ink); }
+.post { flex: none; display: flex; flex-direction: column; scroll-snap-align: start; }
+.post::after { content: ''; flex: 1 0 clamp(54px, 5.500vw, 84px); margin-inline: 18%; border-inline: 7px solid #7f9299; }
+.post figure { padding: 18px 18px 12px; border-radius: 14px; background: var(--sign); color: var(--white); box-shadow: inset 0 0 0 5px var(--sign), inset 0 0 0 8px var(--white); }
+.post.heritage { --sign: #6d4326; }
+.post img { width: auto; max-width: none; height: clamp(210px, 25vw, 350px); border-radius: 6px; user-select: none; -webkit-user-drag: none; }
+.post figcaption { padding: 12px 6px 4px; font-size: clamp(19px, 1.600vw, 23px); font-weight: 800; line-height: 1.2; letter-spacing: -.01em; }
+.post figcaption span { margin-left: 6px; font-weight: 500; }
+.roadside { padding-block: 22px 34px; background: repeating-linear-gradient(110deg, transparent 0 37.600px, var(--yellow) 37.600px 131.560px, transparent 131.560px 169.150px) 0 100% / 180px 8px repeat-x var(--asphalt); }
+.film-nav { display: flex; gap: 12px; }
+.film-nav button { padding: 13px 18px 9px; border: 0; border-radius: 9px; background: var(--white); box-shadow: inset 0 0 0 3px var(--white), inset 0 0 0 5px var(--ink); font-weight: 700; font-size: 16px; line-height: 1.2; transition: transform .25s var(--out); }
+.film-nav button:hover { transform: rotate(-1.500deg) scale(1.030); }
+.film-nav button:active { transform: scale(.970); }
+.film-nav button:disabled { opacity: .45; cursor: default; transform: none; }
 
 /* ---------- contact ---------- */
-.contact { position: relative; isolation: isolate; overflow: hidden; background: #33465a; color: var(--white); padding-top: clamp(72px, 8vw, 120px); padding-bottom: 330px; --u: .78; --sx: 50%; --sy: calc(100% - 322px); }
+.contact { position: relative; isolation: isolate; overflow: hidden; background: #33465a; color: var(--white); padding-top: clamp(72px, 8vw, 120px); padding-bottom: 440px; --u: .74; --sx: 76%; --sy: calc(100% - 322px); }
 .sky.dusk {
   background: radial-gradient(circle at var(--sx) var(--sy),
     #ffd06b calc(80 * var(--r)), #ffb067 calc(81 * var(--r)) calc(150 * var(--r)),
@@ -269,22 +281,12 @@ h3 { font-size: clamp(30px, 3.300vw, 46px); font-weight: 850; line-height: 1.05;
     #ae5a5d calc(381 * var(--r)) calc(535 * var(--r)), #6c4c58 calc(536 * var(--r)) calc(725 * var(--r)), #33465a calc(726 * var(--r)));
 }
 .contact .scene { height: 560px; }
-.contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(36px, 6vw, 96px); align-items: start; }
-.contact-copy p { margin-top: 22px; font-size: 20px; line-height: 1.45; max-width: 27em; }
-.contact-copy p a { padding-block: 4px 6px; overflow-wrap: anywhere; }
-.social { display: flex; flex-wrap: wrap; gap: 4px 24px; }
-.contact-copy .social a { padding-block: 10px 9px; }
-form { padding: clamp(22px, 2.600vw, 36px); border-radius: 16px; background: var(--white); color: var(--ink); }
-form label { display: block; font-weight: 700; font-size: 17px; }
-form input, form textarea { display: block; width: 100%; margin: 5px 0 16px; padding: 14px 14px 11px; border: 2px solid #8b9aa1; border-radius: 9px; background: var(--white); font-size: 18px; line-height: 1.4; }
-form textarea { resize: vertical; min-height: 112px; }
-form input:focus, form textarea:focus { outline: none; border-color: var(--sign); box-shadow: 0 0 0 3px rgba(11, 122, 75, .25); }
-.trap { position: absolute; left: -9999px; }
-.send { width: 100%; min-height: 60px; padding: 8px 20px 4px; border: 0; border-radius: 9px; background: var(--sign); color: var(--white); font-weight: 800; font-size: 20px; box-shadow: inset 0 0 0 3px var(--sign), inset 0 0 0 5px var(--white); transition: transform .25s var(--out); }
-.send:hover { transform: scale(1.015); }
-.send:active { transform: scale(.985); }
-.send:disabled { opacity: .7; cursor: default; transform: none; }
-.result:not(:empty) { margin-top: 14px; font-weight: 650; line-height: 1.4; }
+.contact-copy p { margin-top: 18px; font-size: clamp(20px, 1.700vw, 24px); line-height: 1.4; text-wrap: balance; }
+.contact-copy .sign-btn { margin-top: 28px; font-size: clamp(19px, 2vw, 27px); }
+/* Blue plates, like the signs that point to petrol, food and rest. */
+.social { display: flex; flex-wrap: wrap; gap: 12px; }
+.contact-copy .social a { --plate: #1b5fa6; display: inline-flex; align-items: center; gap: 11px; margin: 0; padding: 14px 22px 11px 18px; font-size: 18px; }
+.social svg { flex: none; width: 23px; height: 23px; margin-top: -4px; fill: currentColor; }
 .contact :focus-visible, .garage :focus-visible { outline-color: var(--yellow); }
 
 .foot-note { padding-block: 26px 30px; background: var(--night); color: #c9d4d8; font-size: 16px; }
@@ -318,7 +320,6 @@ form input:focus, form textarea:focus { outline: none; border-color: var(--sign)
   .buddy-phones .phone { max-width: 30%; }
   .kansei, .posyandu, .gamermind, .garage { grid-column: 1 / -1; }
   .gantry { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 44px; }
-  .contact-grid { grid-template-columns: minmax(0, 1fr); }
   .trio { height: min(74vw, 520px); }
 }
 
@@ -353,18 +354,13 @@ form input:focus, form textarea:focus { outline: none; border-color: var(--sign)
   .route { margin-top: 72px; }
   .route li { width: auto; margin-left: 112px !important; min-height: 0; padding-block: 10px 44px; }
   .groups { grid-template-columns: minmax(0, 1fr); gap: 26px; }
-  .social { gap: 2px 17px; }
-  .contact-copy p { font-size: 18px; }
-  .contact { padding-bottom: 300px; --u: .6; --sy: calc(100% - 260px); }
+  .post figure { padding: 15px 15px 9px; }
+  .post img { width: calc(100vw - var(--gutter) * 2 - 48px); height: auto; }
+  .social { display: grid; grid-template-columns: repeat(2, minmax(0, 170px)); gap: 10px; }
+  .contact-copy .sign-btn { padding-inline: 18px; font-size: 18px; }
+  .contact-copy .social a { padding-inline: 17px 10px; }
+  .contact { padding-bottom: 390px; --u: .46; --sx: 78%; --sy: calc(100% - 270px); }
   .contact .scene { height: 420px; }
-}
-
-@media (max-width: 400px) {
-  .route .sign-btn { padding: 14px 15px 10px; font-size: 16px; }
-}
-
-@media (min-width: 961px) and (max-width: 1200px) {
-  .contact { --u: .62; --sx: 52%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

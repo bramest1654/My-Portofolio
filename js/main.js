@@ -1,0 +1,396 @@
+/* Everything on the page that moves or answers you. No libraries.
+   A part runs only while it is on screen, and people who ask for less motion get a still page. */
+(() => {
+  'use strict';
+
+  const $ = (q, root = document) => root.querySelector(q);
+  const $$ = (q, root = document) => [...root.querySelectorAll(q)];
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const easeOut = t => 1 - (1 - t) ** 3;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- one loop for all moving parts ---------- */
+  const parts = [];
+  let lastTime = 0, lastScroll = scrollY, running = false;
+  function loop(now) {
+    const dt = clamp((now - lastTime) / 1000, .001, .05), dy = scrollY - lastScroll;
+    lastTime = now; lastScroll = scrollY; running = false;
+    for (const part of parts) if (part.on) { running = true; part.step(dt, now / 1000, dy); }
+    if (running) requestAnimationFrame(loop);
+  }
+  function wake() {
+    if (running) return;
+    running = true; lastTime = performance.now(); lastScroll = scrollY;
+    requestAnimationFrame(loop);
+  }
+  function whileVisible(el, step, margin = '80px') {
+    const part = { step, on: false };
+    parts.push(part);
+    new IntersectionObserver(list => { part.on = list[list.length - 1].isIntersecting; if (part.on) wake(); }, { rootMargin: margin }).observe(el);
+  }
+  function once(el, run, threshold = .35) {
+    const io = new IntersectionObserver(list => { if (list.some(e => e.isIntersecting)) { io.disconnect(); run(); } }, { threshold });
+    io.observe(el);
+  }
+
+  /* A button that works while it is held, by finger, mouse, space or enter. */
+  function holdable(button, change) {
+    let held = false;
+    const set = on => { if (on !== held) { held = on; change(on); } };
+    button.addEventListener('pointerdown', e => { if (e.button) return; button.setPointerCapture?.(e.pointerId); set(true); });
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) button.addEventListener(type, () => set(false));
+    button.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); set(true); } });
+    button.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') set(false); });
+    button.addEventListener('contextmenu', e => e.preventDefault());
+    return () => set(false);
+  }
+
+  /* ---------- top bar ---------- */
+  {
+    const bar = $('#bar'), menu = $('#menu'), links = $$('#links a');
+    let before = scrollY;
+    const open = on => { bar.classList.toggle('open', on); menu.setAttribute('aria-expanded', on); menu.textContent = on ? 'Close' : 'Menu'; };
+    const sections = links.map(a => $(a.hash));
+    const place = () => {
+      const y = scrollY;
+      const at = sections.filter(s => s.getBoundingClientRect().top < innerHeight * .45).length - 1;
+      links.forEach((a, i) => { a.classList.toggle('here', i === at); if (i === at) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+      bar.classList.toggle('solid', y > 30);
+      if (Math.abs(y - before) > 5) {
+        const away = y > before && y > innerHeight * .4;
+        bar.classList.toggle('away', away);
+        if (away) open(false);
+        before = y;
+      }
+    };
+    addEventListener('scroll', place, { passive: true }); place();
+    bar.addEventListener('focusin', () => bar.classList.remove('away'));
+    menu.addEventListener('click', () => open(!bar.classList.contains('open')));
+    links.forEach(a => a.addEventListener('click', () => open(false)));
+    addEventListener('keydown', e => { if (e.key === 'Escape' && bar.classList.contains('open')) { open(false); menu.focus(); } });
+    addEventListener('pointerdown', e => { if (!bar.contains(e.target)) open(false); });
+  }
+
+  /* ---------- the car: shared by the morning and the dusk scene ---------- */
+  function driver(scene) {
+    const s = scene.s;
+    let pitchSpeed = 0, lastSpeed = 0, push = 0;
+    // `speed` is in drawing units per second. The body leans with every change of speed, like a real one.
+    return (dt, t, distance, speed) => {
+      s.x += distance; s.spin += distance / 33 / scene.z;
+      const change = (speed - lastSpeed) / dt; lastSpeed = speed;
+      push = mix(push, change, 1 - Math.exp(-dt * 14));
+      const target = clamp(-push * .00003, -.034, .034);
+      pitchSpeed += ((target - s.pitch) * 170 - pitchSpeed * 15) * dt;
+      s.pitch = clamp(s.pitch + pitchSpeed * dt, -.05, .05);
+      s.bob = calm ? 0 : Math.sin(t * 34) * .3 + Math.sin(t * 21) * clamp(Math.abs(speed) / 1300, 0, 1) * 1.1;
+      s.t = calm ? 0 : t;
+    };
+  }
+
+  /* ---------- hero: hold to drive ---------- */
+  {
+    const canvas = $('#morning'), scene = new Scene(canvas), s = scene.s, drive = driver(scene);
+    const pedal = $('#pedal'), label = $('.pedal-text', pedal), dial = $('#dial'), needle = $('#needle-kmh'), readout = $('#speed');
+    const TOP = 1400, LIMIT = 100;      // drawing units per second at 100 km/h, the toll road limit in Indonesia
+    let gas = false, v = 0, lean = 0, clock = calm ? 9 : 0, introX = 0, shown = -1, half = false, dirty = true;
+
+    holdable(pedal, on => { gas = on; dirty = true; pedal.classList.toggle('down', on); wake(); });
+
+    // On laptops the pedal sits on the road, so the car stops short of it.
+    const makeRoom = () => { const r = pedal.getBoundingClientRect(); scene.limit = innerWidth > 960 ? r.left - 28 : 0; };
+    makeRoom();
+
+    const intro = () => {
+      const p = clamp(clock / 1.7, 0, 1), arrive = easeOut(p);
+      s.rise = easeOut(clamp(clock / 1.1, 0, 1));
+      return { carX: mix(-520, scene.home, arrive), x: mix(-1500, 0, arrive), done: p === 1 };
+    };
+    introX = intro().x; s.x = introX; s.carX = intro().carX; scene.draw();
+
+    whileVisible(canvas, (dt, t, dy) => {
+      const resting = !gas && v === 0 && dy === 0 && clock > 2.6;
+      if (resting && calm && !dirty) return;
+      if (resting && !dirty && (half = !half)) return;   // standing still needs half the frames
+      dirty = false;
+      if (clock < 9) clock += dt;
+      const i = intro(), arriving = i.x - introX; introX = i.x;
+
+      if (gas) v = Math.min(TOP, v + 940 * (1 - v / (TOP * 1.05)) * dt);
+      else v = v < 6 ? 0 : Math.max(0, v - (130 + v * .85) * dt);
+      const scrolled = calm ? 0 : dy * .9;
+      drive(dt, t, v * dt + arriving + scrolled, v + arriving / dt);
+      lean = mix(lean, v / TOP * (scene.phone ? 34 : 84), 1 - Math.exp(-dt * 1.800));
+      s.carX = i.carX + lean;
+      s.brake = (!gas && v > 40) || (!i.done && clock > .7);
+      scene.draw();
+
+      const kmh = Math.round(v / TOP * LIMIT);
+      if (kmh !== shown) {
+        shown = kmh; readout.textContent = kmh; dial.style.strokeDasharray = `${kmh * .75} 100`; needle.style.transform = `rotate(${kmh * 2.7 - 135}deg)`;
+        label.textContent = kmh >= LIMIT ? 'That’s the limit' : 'Hold to drive';
+      }
+    }, '0px');
+    addEventListener('resize', () => { makeRoom(); if (scene.resize()) { s.carX = intro().carX + lean; dirty = true; scene.draw(); } });
+    document.fonts?.ready.then(() => { makeRoom(); dirty = true; scene.draw(); });
+  }
+
+  /* ---------- Anterin: the score climbs from the first round to the second ---------- */
+  {
+    const el = $('#sus'), from = +el.dataset.from, to = +el.dataset.to;
+    if (!calm) once(el, () => {
+      let t0 = 0;
+      const tick = now => { t0 ||= now; const p = clamp((now - t0) / 1500, 0, 1); el.textContent = mix(from, to, easeOut(p)).toFixed(1); if (p < 1) requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    }, .8);
+  }
+
+  /* ---------- screens drift a little at their own depth ---------- */
+  if (!calm) $$('[data-shift]').forEach(el => {
+    const depth = +el.dataset.shift, frame = el.parentElement;
+    let y = null;
+    whileVisible(frame, dt => {
+      const r = frame.getBoundingClientRect(), k = innerWidth < 700 ? .45 : 1;
+      const target = clamp((r.top + r.height / 2 - innerHeight / 2) / innerHeight, -1, 1) * depth * k;
+      y = y === null ? target : mix(y, target, 1 - Math.exp(-dt * 9));
+      el.style.transform = `translate3d(0,${y.toFixed(2)}px,0)`;
+    });
+  });
+
+  /* ---------- Driving Buddy: the same rule the app uses ---------- */
+  {
+    const CLOSED = .15, ALARM_AFTER = 1.7;      // eye aspect ratio and seconds, from the app's thresholds
+    const section = $('#buddy'), svg = $('#eyes'), button = $('#sleep'), text = $('.sleep-text', button), fill = $('#sleep-fill');
+    const line = $('#ear-line'), bubble = $('#bubble');
+    const eyes = $$('.eye', svg).map(g => ({ ball: $('.ball', g), top: $('.top', g), low: $('.low', g), lash: $('.lash', g) }));
+    const track = Array(80).fill(.31);
+    let holding = false, lid = 0, shut = 0, alarm = 0, note = 0, look = { x: 0, y: 0 }, aim = { x: 0, y: 0 };
+    let blink = 0, nextBlink = 2, nextGlance = 0, sample = 0, pointer = false;
+
+    const letGo = holdable(button, on => {
+      holding = on; wake();
+      if (on) { endAlarm(); note = 0; }
+      else if (shut > .1 && alarm <= 0) { text.textContent = `${shut.toFixed(1)} seconds, hold a little longer`; note = 2.5; }
+    });
+    function endAlarm() { if (alarm > 0) { alarm = 0; section.classList.remove('alarm'); bubble.textContent = ''; text.textContent = 'Hold to close the eyes'; } }
+
+    addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch') return;
+      const r = svg.getBoundingClientRect(); pointer = true;
+      aim = { x: clamp((e.clientX - r.left - r.width / 2) / (r.width * .7), -1, 1), y: clamp((e.clientY - r.top - r.height / 2) / 420, -1, 1) };
+    }, { passive: true });
+
+    function paint(c, t) {
+      // c: 0 open, 1 closed, below 0 wide open
+      const y = mix(-76, 38, c), bend = mix(-52, 46, Math.max(c, -.3)), low = mix(116, 38, Math.max(c, 0)), lowBend = mix(26, 46, Math.max(c, 0));
+      const shake = alarm > 0 && !calm ? Math.sin(t * 60) * clamp(alarm - 3.800, 0, 1) * 9 : 0, wide = alarm > 0 ? .78 : 1;
+      for (const eye of eyes) {
+        eye.ball.setAttribute('transform', `translate(${(look.x * 40 + shake).toFixed(1)} ${(look.y * 26 + Math.max(c, 0) * 22).toFixed(1)}) scale(${wide})`);
+        eye.top.setAttribute('d', `M-130-130H130V${y.toFixed(1)}Q0 ${(y + bend).toFixed(1)} -130 ${y.toFixed(1)}Z`);
+        eye.low.setAttribute('d', `M-130 130H130V${low.toFixed(1)}Q0 ${(low + lowBend).toFixed(1)} -130 ${low.toFixed(1)}Z`);
+        eye.lash.setAttribute('d', `M-130 ${y.toFixed(1)}Q0 ${(y + bend).toFixed(1)} 130 ${y.toFixed(1)}`);
+      }
+    }
+    paint(0, 0);
+
+    whileVisible(svg, (dt, t) => {
+      // Blink and glance around like anyone would
+      if (!calm) {
+        if (t > nextBlink) { blink = .18; nextBlink = t + 2.4 + Math.random() * 3.4; }
+        if (!pointer && t > nextGlance) { aim = { x: Math.random() * 1.6 - .8, y: Math.random() * .9 - .2 }; nextGlance = t + 1.2 + Math.random() * 2; }
+      }
+      blink = Math.max(0, blink - dt);
+      const ease = 1 - Math.exp(-dt * 9);
+      look = { x: mix(look.x, alarm > 0 ? 0 : aim.x, ease), y: mix(look.y, alarm > 0 ? 0 : aim.y, ease) };
+      const goal = alarm > 0 ? -.35 : holding ? 1 : blink > 0 ? 1 : 0;
+      lid += clamp(goal - lid, -dt * 9, dt * (holding ? 4.2 : 14));
+      paint(lid, t);
+
+      const open = mix(.31, .055, clamp(lid, -.2, 1)) + (calm ? 0 : (Math.sin(t * 7) + Math.sin(t * 13.700)) * .004);
+      if ((sample += dt) > .05) {
+        sample = 0; track.push(open); track.shift();
+        line.setAttribute('points', track.map((v, i) => `${(i * 640 / 79).toFixed(1)},${(120 - v / .4 * 110).toFixed(1)}`).join(' '));
+      }
+
+      if (holding && open < CLOSED) {
+        shut += dt; text.textContent = `Eyes closed for ${Math.min(shut, ALARM_AFTER).toFixed(1)} seconds`;
+        if (shut >= ALARM_AFTER) {
+          letGo(); alarm = 5.5; note = 0; section.classList.add('alarm');
+          text.textContent = 'Alarm! Wake up!';
+          bubble.textContent = 'You look very sleepy. Pull over somewhere safe and rest first.';
+          navigator.vibrate?.(200);
+        }
+      } else if (!holding) shut = Math.max(0, shut - dt * 5);
+      fill.style.transform = `scaleX(${clamp(shut / ALARM_AFTER, 0, 1).toFixed(3)})`;
+      if (alarm > 0 && (alarm -= dt) <= 0) { alarm = .001; endAlarm(); }
+      if (note > 0 && (note -= dt) <= 0 && !holding) text.textContent = 'Hold to close the eyes';
+    }, '0px');
+  }
+
+  /* ---------- Kansei: pick a game mode ---------- */
+  {
+    const tabs = $$('#kansei [role=tab]');
+    const show = tab => {
+      if (tab.getAttribute('aria-selected') === 'true') return;
+      for (const t of tabs) {
+        const on = t === tab, shot = $('#' + t.getAttribute('aria-controls'));
+        shot.classList.toggle('was', !on && shot.classList.contains('on'));   // stays underneath while the new one sweeps in
+        shot.classList.toggle('on', on); shot.toggleAttribute('aria-hidden', false); if (!on) shot.setAttribute('aria-hidden', 'true');
+        t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
+      }
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => show(tab));
+      tab.addEventListener('keydown', e => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!step) return;
+        const next = tabs[(i + step + tabs.length) % tabs.length]; next.focus(); show(next);
+      });
+    });
+  }
+
+  /* ---------- PosyanduKu: the growth line draws itself ---------- */
+  { const chart = $('.growth'); once(chart, () => chart.classList.add('seen')); }
+
+  /* ---------- the garage door rolls up as you get closer ---------- */
+  if (!calm) {
+    const garage = $('#garage'), door = $('.door', garage); let open = .1;
+    whileVisible(garage, dt => {
+      const r = garage.getBoundingClientRect(), goal = clamp((innerHeight * .95 - r.top - r.height * .4) / (innerHeight * .5), .1, 1);
+      open = mix(open, goal, 1 - Math.exp(-dt * 5)); door.style.setProperty('--open', open.toFixed(3));
+    });
+  }
+
+  /* ---------- skills: hanging signs sway when they arrive and when you touch them ---------- */
+  if (!calm) {
+    const boards = $$('.board');
+    const swing = (b, push) => { if (b.classList.contains('swing')) return; b.style.setProperty('--push', push + 'deg'); b.classList.add('swing'); };
+    boards.forEach((b, i) => {
+      b.addEventListener('animationend', () => b.classList.remove('swing'));
+      b.addEventListener('pointerenter', e => swing(b, e.offsetX < b.offsetWidth / 2 ? -2.4 : 2.4));
+    });
+    once($('#gantry'), () => boards.forEach((b, i) => setTimeout(() => swing(b, [4.5, -3.6, 5, -4][i % 4]), i * 110)), .25);
+  }
+
+  /* ---------- journey: a road through the years, with the car where you are ---------- */
+  {
+    const route = $('#route'), road = $('#road'), stops = $$('li', route);
+    let spots = [], car, y = null, scale = 1;
+
+    function build() {
+      const W = route.clientWidth, H = route.clientHeight, small = innerWidth <= 640, width = small ? 56 : 84, inner = width - (small ? 7 : 11);
+      scale = small ? .64 : .96;
+      const open = stops.map(li => li.classList.contains('open'));
+      const pts = stops.map((li, i) => ({ x: small ? (i % 2 ? 50 : 30) : W * (i % 2 ? .37 : .63), y: li.offsetTop + (small ? 30 : 46), hold: open[i] ? (small ? 34 : 62) : small ? 14 : 30 }));
+      // The road comes in from the side, runs straight past every stop and bends in between.
+      let x = small ? 30 : W + (innerWidth - W) / 2 + 180, y0 = small ? -34 : -96, d = `M${x} ${y0}`;
+      for (const p of [...pts, { x: small ? 44 : W * .5, y: H + 300, hold: 40 }]) {
+        const top = p.y - p.hold, m = (y0 + top) / 2;
+        d += `C${x} ${m} ${p.x} ${m} ${p.x} ${top}V${p.y + p.hold}`; x = p.x; y0 = p.y + p.hold;
+      }
+      let under = '', over = '';
+      if (small) for (let n = 0; n < 14; n++) over += `<rect x="${30 - inner / 2 + (n % 7) * inner / 7}" y="${-34 + (n < 7 ? 0 : 7)}" width="${inner / 7}" height="7" fill="${(n + (n > 6)) % 2 ? '#fff' : '#1e2b32'}"/>`;   // start line
+      pts.forEach((p, i) => {
+        const side = small || i % 2 ? 1 : -1;
+        if (open[i]) {        // an empty parking bay for the internship
+          const w = small ? 30 : 56, h = small ? 58 : 108, bx = side > 0 ? p.x + inner / 2 - 6 : p.x - inner / 2 + 6 - w;
+          under += `<rect x="${bx}" y="${p.y - h / 2}" width="${w}" height="${h}" fill="#33434b" stroke="#fff" stroke-width="${small ? 3.5 : 5.5}"/>`;
+          over += `<text x="${bx + w / 2 + side * 3}" y="${p.y + (small ? 8 : 15)}" text-anchor="middle" font-size="${small ? 22 : 42}" font-weight="900" fill="#fff">P</text>`;
+          return;
+        }
+        const w = small ? 14 : 24, h = small ? 20 : 36, l = p.x + side * (width / 2 + (small ? 11 : 26)) - w / 2, t = p.y - h / 2;
+        over += `<path d="M${l} ${t + h}V${t + w / 2}a${w / 2} ${w / 2} 0 0 1 ${w} 0V${t + h}Z" fill="#fff"/><path d="M${l} ${t + w * .72}V${t + w / 2}a${w / 2} ${w / 2} 0 0 1 ${w} 0V${t + w * .72}Z" fill="#ffc629"/>`;
+      });
+      road.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      road.innerHTML = `<path class="road-edge" d="${d}" stroke-width="${width}"/>${under}<path class="road-tar" id="tar" d="${d}" stroke-width="${inner}"/><path class="road-lane" d="${d}" stroke-width="${small ? 3 : 5}"/>${over}
+        <g id="top-car"><g transform="translate(${inner / 4 / scale} 0)"><rect x="-17" y="-31" width="34" height="62" rx="10" fill="#10191e" opacity=".3" transform="translate(4 4)"/>
+          <path d="M-20-8h5v9h-5zM15-8h5v9h-5z" fill="#a92b0e"/><rect x="-16" y="-31" width="32" height="62" rx="10" fill="#f4502c"/>
+          <path d="M-12 10Q0 17 12 10L10 0Q0 4-10 0Z" fill="#22303a"/><path d="M-11-22Q0-26 11-22L9.500-15Q0-18-9.500-15Z" fill="#22303a"/><rect x="-10.500" y="-15" width="21" height="16" rx="3" fill="#ff8a68"/>
+          <path d="M-14 26l6 4M14 26l-6 4" stroke="#fff3c9" stroke-width="4" stroke-linecap="round"/></g></g>`;
+      car = $('#top-car');
+      const line = $('#tar'), total = line.getTotalLength(), steps = Math.ceil(total / 6);
+      spots = Array.from({ length: steps + 1 }, (_, i) => line.getPointAtLength(total * i / steps));
+      y = null; place(1);
+    }
+
+    // The road never turns back up, so the car's spot can be found by height alone.
+    function find(h) { let lo = 1, hi = spots.length - 2; while (lo < hi) { const m = (lo + hi) >> 1; if (spots[m].y < h) lo = m + 1; else hi = m; } return lo; }
+    function place(dt) {
+      const goal = clamp(innerHeight * .56 - route.getBoundingClientRect().top, spots[0].y + 20, spots[spots.length - 1].y - 20);
+      y = y === null || calm ? goal : mix(y, goal, 1 - Math.exp(-dt * 7));
+      const i = find(y), a = spots[i - 1], b = spots[i + 1], angle = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI - 90;
+      car.setAttribute('transform', `translate(${spots[i].x.toFixed(1)} ${spots[i].y.toFixed(1)}) rotate(${angle.toFixed(1)}) scale(${scale})`);
+      stops.forEach(li => li.classList.toggle('passed', y > li.offsetTop + 10));
+    }
+    build();
+    whileVisible(route, dt => place(dt), '200px');
+    new ResizeObserver(build).observe(route);
+  }
+
+  /* ---------- photos: swipe, drag or use the buttons ---------- */
+  {
+    const film = $('#film'), prev = $('#film-prev'), next = $('#film-next'), shots = $$('figure', film);
+    const inset = () => parseFloat(getComputedStyle(film).paddingLeft);
+    const go = step => {
+      const now = film.scrollLeft + inset() + 4, starts = shots.map(f => f.offsetLeft - film.offsetLeft);
+      const i = clamp(starts.filter(x => x <= now).length - 1 + step, 0, shots.length - 1);
+      film.scrollTo({ left: starts[i] - inset(), behavior: calm ? 'auto' : 'smooth' });
+    };
+    const ends = () => { prev.disabled = film.scrollLeft < 8; next.disabled = film.scrollLeft > film.scrollWidth - film.clientWidth - 8; };
+    prev.addEventListener('click', () => go(-1)); next.addEventListener('click', () => go(1));
+    film.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); go(e.key === 'ArrowRight' ? 1 : -1); } });
+    film.addEventListener('scroll', ends, { passive: true }); addEventListener('resize', ends); addEventListener('load', ends); ends();
+
+    let from = null, speed = 0;
+    film.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; from = { x: e.clientX, left: film.scrollLeft }; speed = 0; film.setPointerCapture(e.pointerId); film.classList.add('held'); });
+    film.addEventListener('pointermove', e => { if (!from) return; const left = from.left - (e.clientX - from.x); speed = left - film.scrollLeft; film.scrollLeft = left; });
+    const drop = () => {
+      if (!from) return; from = null;
+      const glide = () => { if (from || Math.abs(speed) < .6) { if (!from) film.classList.remove('held'); return; } film.scrollLeft += speed; speed *= .94; requestAnimationFrame(glide); };
+      glide();
+    };
+    film.addEventListener('pointerup', drop); film.addEventListener('pointercancel', drop);
+    film.addEventListener('dragstart', e => e.preventDefault());
+  }
+
+  /* ---------- contact: the car leaves with your message ---------- */
+  {
+    const canvas = $('#dusk'), scene = new Scene(canvas, { dusk: true }), s = scene.s, drive = driver(scene);
+    let v = 0, leaving = false, half = false, dirty = true;
+    s.carX = scene.home; scene.draw();
+    whileVisible(canvas, (dt, t, dy) => {
+      const resting = !leaving && dy === 0;
+      if (resting && calm && !dirty) return;
+      if (resting && !dirty && (half = !half)) return;
+      dirty = false;
+      if (leaving && s.carX < scene.vis + 300) { v += 1100 * dt; s.carX += v * dt; s.spin += v * dt / 33; drive(dt, t, 0, v); }
+      else drive(dt, t, calm ? 0 : dy * .5, 0);
+      scene.draw();
+    }, '0px');
+    addEventListener('resize', () => { if (scene.resize()) { if (!leaving) s.carX = scene.home; dirty = true; scene.draw(); } });
+    document.fonts?.ready.then(() => { dirty = true; scene.draw(); });
+
+    const form = $('#form'), send = $('#send'), result = $('#result');
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const email = form.email.value.trim(), preview = document.documentElement.hasAttribute('data-preview');
+      send.disabled = true; send.textContent = 'Sending'; result.textContent = '';
+      try {
+        if (preview) await new Promise(r => setTimeout(r, 700));
+        else {
+          const answer = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+          if (answer.status === 422) { send.disabled = false; send.textContent = 'Send message'; result.textContent = 'That email address does not look right. Check it and send again.'; return; }
+          // Formspree may want its own CAPTCHA page first. Then the message goes the ordinary way, like a form without this script.
+          if (answer.status >= 400 && answer.status < 500) { form.submit(); return; }
+          if (!answer.ok) throw new Error(answer.status);
+        }
+        form.reset(); leaving = true; wake();
+        result.textContent = preview ? 'This is a preview, so nothing was sent. On the live site your message goes to Bram.' : `Sent. Bram will reply to ${email}.`;
+        send.textContent = 'Message sent';
+      } catch {
+        send.disabled = false; send.textContent = 'Send message';
+        result.textContent = 'Your message did not go through. Check your connection and try again, or write to bramasthanarendra@gmail.com.';
+      }
+    });
+  }
+})();

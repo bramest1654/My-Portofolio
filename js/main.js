@@ -158,6 +158,84 @@
     });
   });
 
+  /* ---------- pop up: words, signs and screens spring up when you reach them ---------- */
+  if (!calm && 'scale' in document.documentElement.style) {
+    // A damped spring, sampled into keyframes: quick up, a little too far, then it settles.
+    const spring = (damp, swing) => Array.from({ length: 31 }, (_, i) => i === 30 ? 1 : 1 - Math.exp(-damp * i / 30) * Math.cos(swing * i / 30));
+    const LIVELY = spring(6, 10.5), FIRM = spring(8, 9);
+    // `x`, `y`, `s`, `sy` and `r` say where the element comes from. It always ends where the page put it.
+    const pop = (el, { x = 0, y = 0, unit = 'px', s = 1, sy = s, r = 0, origin = '50% 50%', ms = 800, curve = LIVELY }, delay = 0, pseudoElement) => el.animate({
+      opacity: [0, 1, 1, 1, 1, 1],
+      translate: curve.map(p => `${(x * (1 - p)).toFixed(3)}${unit} ${(y * (1 - p)).toFixed(3)}${unit}`),
+      scale: curve.map(p => `${mix(s, 1, p).toFixed(4)} ${mix(sy, 1, p).toFixed(4)}`),
+      rotate: curve.map(p => `${(r * (1 - p)).toFixed(3)}deg`),
+      transformOrigin: [origin, origin],
+    }, { duration: ms, delay, fill: 'backwards', pseudoElement });
+
+    const MOVES = {
+      word: { y: .8, unit: 'em', s: .62, r: -8, ms: 760, gap: 60 },
+      screen: { y: 170, s: .72, r: 7, ms: 1000, gap: 130 },                                           // phones and browser windows
+      sign: { sy: .02, origin: '50% 100%', ms: 850, curve: FIRM, gap: 90 },                           // stands up from the road
+      hang: { y: -120, r: -7, origin: '50% 0', ms: 950, gap: 110 },                                   // drops from above and catches itself
+      stop: { x: -46, s: .55, origin: '0 50%', ms: 800, gap: 90 },
+      dot: { s: .25, ms: 850, gap: 90 },
+    };
+    const CAST = {
+      word: 'main h2, .projects h3',
+      screen: '.browser, .anterin .phone, .buddy-phones .phone, .trio .phone',
+      sign: '.sleep, .tabs button, .post, .film-nav button, .contact-copy .sign-btn',
+      hang: '.mirror, .board',
+      stop: '.route li, .groups > div',
+      dot: '.score, .eyes',
+    };
+
+    const waiting = new Map();
+    const io = new IntersectionObserver(list => list.filter(e => e.isIntersecting).forEach((e, i) => arrive(e.target, i)), { rootMargin: '0px 0px -12% 0px' });
+    const hold = (el, run) => { if (el.getBoundingClientRect().top < innerHeight * .9) return; el.classList.add('wait'); waiting.set(el, run); io.observe(el); };
+    const arrive = (el, i = 0) => { const run = waiting.get(el); if (!run) return; waiting.delete(el); io.unobserve(el); el.classList.remove('wait'); run(el, i); };
+    addEventListener('focusin', e => { const el = e.target.closest('.wait'); if (el) arrive(el); });
+
+    // Headings are cut into words only while they move, so screen readers and copying get the plain text.
+    const words = (h, i) => {
+      const plain = h.innerHTML;
+      for (const node of [...h.childNodes]) {
+        if (node.nodeType !== 3) { node.classList.add('w'); continue; }
+        node.replaceWith(...node.data.split(/(\s+)/).filter(Boolean).map(part => { if (!part.trim()) return part; const w = document.createElement('span'); w.className = 'w'; w.textContent = part; return w; }));
+      }
+      const moves = $$('.w', h).map((w, n) => pop(w, { ...MOVES.word, r: n % 2 ? 8 : -8 }, i * 120 + n * MOVES.word.gap));
+      Promise.allSettled(moves.map(a => a.finished)).then(() => { h.innerHTML = plain; });
+    };
+    for (const [kind, query] of Object.entries(CAST)) for (const [n, el] of $$(query).entries()) {
+      const move = MOVES[kind];
+      hold(el, kind === 'word' ? words : (el, i) => pop(el, { ...move, r: n % 2 ? -(move.r || 0) : move.r }, i * move.gap));
+    }
+
+    // Kansei opens like a shutter.
+    hold($('.shots'), el => el.animate({ clipPath: FIRM.map(p => `inset(${(46 * (1 - p)).toFixed(2)}% ${(40 * (1 - p)).toFixed(2)}% round ${Math.max(0, 70 * (1 - p)).toFixed(1)}px)`) }, 900));
+
+    // ReadyToPark: the bays are painted, the photo pulls in, the app finds every spot, and the phone shows the count.
+    // These are the 52 boxes the app drew on this photo, as left, top, right, bottom. A star marks a free spot.
+    const BAYS = '78 236 126 291,127 235 177 290,177 235 232 289,*232 232 278 289,278 234 325 288,*326 231 372 287,372 232 419 286,419 231 466 287,*466 233 513 289,*513 235 560 289,561 235 608 290,*609 235 656 291,657 237 708 291,708 238 757 290,'
+      + '65 290 113 366,114 291 168 367,169 288 223 363,225 287 275 361,278 286 330 357,331 285 382 356,383 284 435 355,436 284 486 355,486 285 538 355,539 285 592 355,593 286 646 357,649 287 701 359,701 290 752 358,'
+      + '-24 434 41 546,43 431 108 545,110 428 175 534,178 425 241 528,242 422 306 526,307 419 372 524,373 419 437 523,437 419 501 524,503 421 566 524,568 422 633 526,636 422 707 534,709 426 768 546,769 429 833 551,'
+      + '-58 547 18 686,20 534 97 684,98 533 173 679,174 527 249 676,250 525 324 670,327 523 400 669,403 524 476 669,478 526 552 673,554 527 632 679,634 533 711 689,712 535 794 696,795 543 875 702';
+    const lot = $('#lot'), phone = $('#lot-phone'), photo = $('img', lot), caption = lot.nextElementSibling;
+    if (lot.getBoundingClientRect().top > innerHeight) {
+      photo.src = 'img/park-raw.webp';
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 989 736'); svg.setAttribute('aria-hidden', 'true');
+      svg.innerHTML = BAYS.split(',').map(b => { const [x, y, x2, y2] = b.replace('*', '').split(' ').map(Number); return `<rect${b[0] === '*' ? ' class="free"' : ''} x="${x}" y="${y}" width="${x2 - x}" height="${y2 - y}" rx="7"/>`; }).join('');
+      lot.append(svg); for (const el of [caption, phone]) el.classList.add('wait');
+      hold(lot, () => {
+        $$('.bay + .bay').forEach((bay, i) => pop(bay, { sy: 0, origin: '50% 0', ms: 700, curve: FIRM }, i * 140, '::before'));
+        pop(lot, { ...MOVES.screen, r: 0 }, 120);
+        for (const box of svg.children) pop(box, { s: 2.2, ms: 520, curve: FIRM }, 620 + Math.max(0, +box.getAttribute('x')) * 1.05 + (box.classList.contains('free') ? 420 : 0));
+        for (const el of [caption, phone]) el.classList.remove('wait');
+        pop(caption, { y: 26, curve: FIRM }, 640); pop(phone, MOVES.screen, 1500);
+      });
+    }
+  }
+
   /* ---------- Driving Buddy: the same rule the app uses ---------- */
   {
     const CLOSED = .15, ALARM_AFTER = 1.7;      // eye aspect ratio and seconds, from the app's thresholds

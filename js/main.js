@@ -181,12 +181,12 @@
       dot: { s: .25, ms: 850, gap: 90 },
     };
     const CAST = {
-      word: 'main h2, .projects h3',
+      word: 'main h2, .projects h3, .cctv h3, .triage h3',
       screen: '.browser, .anterin .phone, .buddy-phones .phone, .trio .phone',
-      sign: '.sleep, .plates button, .marks button, .tabs button, .post, .film-nav button, .contact-copy .sign-btn',
+      sign: '.sheet, .sleep, .plates button, .marks button, .heap-go button, .tabs button, .post, .film-nav button, .contact-copy .sign-btn',
       hang: '.mirror, .board',
       stop: '.route li, .groups > div',
-      dot: '.score, .eyes, .limit, .tally li',
+      dot: '.score, .eyes, .limit, .tally li, .ticket > div',
     };
 
     const waiting = new Map();

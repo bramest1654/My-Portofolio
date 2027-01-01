@@ -37,6 +37,7 @@
     ['OmniCTI', '#BDB6FF', '#1E2B32', '#1E2B32'],
     ['ReadyToPark', '#1B5FA6', '#FFFFFF', '#FFFFFF'],
     ['CCTV research', '#FFB996', '#1E2B32', '#1E2B32'],
+    ['Triage paper', '#A4E3DA', '#1E2B32', '#D93A17'],
     ['Kansei', '#FFC629', '#1E2B32', '#D93A17'],
     ['PosyanduKu', '#FFFFFF', '#0B7A4B', '#8ED3A4'],
     ['GamerMind', '#12343B', '#8BE7DC', '#1F5660'],

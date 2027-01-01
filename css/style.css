@@ -14,6 +14,7 @@
   --field: #c3e8cb;
   --violet: #bdb6ff;
   --peach: #ffb996;
+  --mint: #a4e3da;
   --muted: #4d5d65;
   --gutter: clamp(20px, 5vw, 72px);
   --out: cubic-bezier(.16, 1, .3, 1);
@@ -437,11 +438,72 @@ html:not(.js) .wall { border-radius: 28px; }
 .foot-note { padding-block: 26px 30px; background: var(--night); color: #c9d4d8; font-size: 16px; }
 .foot-note .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 40px; }
 
+/* ---------- research ---------- */
+.research { padding-top: clamp(72px, 9vw, 132px); overflow: hidden; overflow: clip; }
+.research .lead { margin-top: 18px; max-width: 34em; }
+.sheets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(22px, 2.600vw, 36px); margin-block: clamp(34px, 4vw, 54px) clamp(60px, 7vw, 100px); }
+/* A title page. The folded corner has the colour of the part further down that belongs to it. */
+.sheet { --c: clamp(44px, 4.400vw, 62px); position: relative; display: flex; flex-direction: column; gap: 10px; padding: clamp(24px, 2.700vw, 38px); border: 4px solid var(--ink); border-radius: 12px; clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, 0 100%); }
+.sheet::after { content: ''; position: absolute; top: -4px; right: -4px; width: var(--c); height: var(--c); border: solid var(--ink); border-width: 0 0 4px 4px; border-bottom-left-radius: 10px; background: linear-gradient(45deg, var(--fold) calc(50% - 4px), var(--ink) 0); }
+.sheet h3 { margin-bottom: 4px; font-size: clamp(22px, 2vw, 29px); font-weight: 800; line-height: 1.15; letter-spacing: -.015em; text-wrap: balance; }
+.sheet .status { padding-right: var(--c); font-weight: 650; }
+.sheet b { font-weight: 700; }
+.sheet .go { margin-top: auto; padding-top: 12px; }
+
+.triage { background: var(--mint); overflow: hidden; overflow: clip; --lane: var(--ink); --now: var(--red); }
+.triage .tools { color: var(--ink); }
+.triage .what { text-wrap: balance; }
+.triage-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; gap: clamp(40px, 4vw, 60px) clamp(36px, 6vw, 96px); padding-block: clamp(64px, 7vw, 110px); }
+.triage-copy > * + * { margin-top: 16px; }
+.triage-copy .what { margin-top: 8px; }
+/* Queue tickets on the branches of a tree. */
+.tree { position: relative; height: clamp(300px, 27vw, 350px); --tw: 142px; }
+.edges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.edges path { fill: none; stroke: var(--ink); stroke-width: 5; vector-effect: non-scaling-stroke; opacity: 0; transition: opacity .25s; }
+.edges .on { opacity: 1; }
+.ticket { position: absolute; width: var(--tw); transform: translate(-50%, -50%); }
+.ready .ticket { transition: left .46s cubic-bezier(.4, 1.300, .5, 1), top .46s cubic-bezier(.4, 1.300, .5, 1), opacity .3s, transform .46s var(--out); }
+.ticket > div { display: grid; grid-template-columns: 50px minmax(0, 1fr); align-items: center; border: 4px solid var(--ink); border-radius: 12px; background: var(--white); overflow: hidden; }
+.ticket b { display: grid; place-items: center; height: 58px; padding-top: 4px; border-right: 4px solid var(--ink); background: var(--tone); color: var(--on); font-size: 27px; font-weight: 900; line-height: 1; letter-spacing: -.03em; }
+.ticket span { padding: 4px 4px 0 9px; font-size: 15px; font-weight: 600; line-height: 1.200; white-space: nowrap; }
+.now { --tone: var(--now); --on: var(--white); }
+.soon { --tone: var(--yellow); --on: var(--ink); }
+.later { --tone: var(--white); --on: var(--ink); }
+.ticket.out { opacity: 0; transform: translate(-50%, -150%) rotate(5deg); z-index: 2; }
+.queue { margin-top: clamp(26px, 2.800vw, 38px); }
+.queue p { font-weight: 600; }
+#line { display: flex; margin-top: 8px; min-height: 46px; }
+#line li { display: grid; place-items: center; flex: none; width: 44px; height: 46px; margin-right: 10px; padding-top: 4px; border: 4px solid var(--ink); border-radius: 10px; background: var(--tone); color: var(--on); font-size: 19px; font-weight: 850; line-height: 1; transition: width .3s .12s, margin .3s .12s, opacity .2s, transform .3s var(--out); }
+#line .out { width: 0; margin-right: 0; border-inline-width: 0; opacity: 0; transform: translateY(-34px); overflow: hidden; }
+.heap-say { min-height: 3.100em; margin-top: 18px; font-weight: 550; }
+.heap-go { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.heap-go button { border: 0; }
+.heap { grid-area: 1 / 2 / 3 / 3; }
+.facts { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 4vw, 40px) clamp(36px, 6vw, 96px); }
+.facts p, .basis p { max-width: 34em; }
+.facts p + p, .basis p + p { margin-top: 10px; }
+.scale { display: grid; gap: 8px; margin-top: 16px; }
+.scale li { position: relative; padding-left: 34px; line-height: 1.350; }
+.scale li::before { content: ''; position: absolute; left: 0; top: 2px; width: 22px; height: 20px; border: 4px solid var(--ink); border-radius: 6px; background: var(--tone); }
+html:not(.js) .heap { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .new > div, li.new { animation: joins .5s var(--out); }
+  @keyframes joins { from { opacity: 0; transform: translateY(40px); } }
+}
+
 main { overflow-x: clip; }
 /* Waiting for its turn to pop up. The script adds this, so without it nothing is hidden. */
 .wait { opacity: 0; }
 .w { display: inline-block; }
 @media print { .wait { opacity: 1; } }
+
+/* Four tickets side by side need room. Without it, the number goes on top. */
+@media (max-width: 1240px) {
+  .tree { height: 340px; --tw: 104px; }
+  .ticket > div { grid-template-columns: minmax(0, 1fr); text-align: center; }
+  .ticket b { height: 42px; border-right: 0; border-bottom: 4px solid var(--ink); }
+  .ticket span { padding: 6px 0 3px; }
+}
 
 /* ---------- tablets and phones ---------- */
 @media (max-width: 960px) {
@@ -483,6 +545,8 @@ main { overflow-x: clip; }
   .cctv-gets { padding-block: 26px 0; }
   .cctv-result { padding-top: 44px; }
   .wall { margin-top: 24px; border-radius: 28px; }
+  .triage-grid { display: block; }
+  .heap, .basis, .facts { margin-top: 44px; }
   .kansei, .posyandu, .gamermind, .garage { grid-column: 1 / -1; }
   .gantry { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 44px; }
   .trio { height: min(74vw, 520px); }
@@ -515,6 +579,13 @@ main { overflow-x: clip; }
   .plates button { font-size: clamp(13.500px, 4.350vw, 16.500px); }
   .verdict { gap: 14px; min-height: 104px; }
   .tally, .marks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sheets, .facts { grid-template-columns: minmax(0, 1fr); }
+  .tree { --tw: clamp(66px, 21vw, 92px); margin-inline: -6px; }
+  .ticket > div, .ticket b { border-width: 3px; }
+  .ticket b { height: 38px; font-size: 24px; }
+  .ticket span { padding-top: 5px; font-size: clamp(12px, 3.450vw, 14px); letter-spacing: -.01em; }
+  #line li { width: clamp(34px, 10.500vw, 42px); margin-right: clamp(5px, 1.700vw, 9px); border-width: 3px; }
+  #line .out { width: 0; margin-right: 0; }
   .mark-why { min-height: 3em; }
   .sources { gap: 16px; align-items: center; margin-top: 26px; }
   .sources > div { display: contents; }

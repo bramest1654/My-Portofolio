@@ -30,6 +30,7 @@
   <a class="plate" href="#top" aria-label="Bram, back to top">Bram</a>
   <nav class="links" id="links" aria-label="Main">
     <a href="#projects">Projects</a>
+    <a href="#research">Research</a>
     <a href="#about">About</a>
     <a href="#journey">Journey</a>
     <a href="#communities">Communities</a>
@@ -70,8 +71,8 @@
 
 <section class="projects" id="projects" aria-labelledby="projects-title">
   <div class="wrap">
-    <h2 id="projects-title">Eight projects. Four have wheels.</h2>
-    <p class="lead">All of them are from 2026. Seven with a team, one on my own.</p>
+    <h2 id="projects-title">Seven projects. Four have wheels.</h2>
+    <p class="lead">All of them are from 2026. Six with a team, one on my own.</p>
   </div>
 
   <article class="anterin wrap" aria-labelledby="anterin-title">
@@ -212,52 +213,6 @@
     </div>
   </article>
 
-  <article class="cctv" id="cctv" aria-labelledby="cctv-title">
-    <div class="wrap cctv-grid">
-      <div class="cctv-copy">
-        <h3 id="cctv-title">Violent Action Detection</h3>
-        <p class="what">Our research question: can a camera notice a fight without seeing faces?</p>
-        <p>Nobody stays sharp after hours of watching security cameras. Lawrence Nathaniel and I studied this together for our Research Methodology course, with Dimas Elang Setyoko and Muhammad Rizki Nur Majiid as supervisors. As a co-author of our course paper, I worked on the background and related work, the method, the evaluation and the poster. We built the models and ran the experiments in Google Colab as a team.</p>
-        <p class="tools">Python, PyTorch, YOLOv8, MobileNetV2, OpenCV, Google Colab</p>
-      </div>
-
-      <div class="screen" id="screen">
-        <div class="feed"><canvas id="feed" role="img" aria-label="A drawing of two people. First they give each other a high five, then they shove each other. Left of a line you see the joints of one person, right of it only colours where something moves"></canvas><p class="tag" id="tag" aria-hidden="true">Not a fight</p></div>
-        <input class="split" id="split" type="range" min="0" max="100" value="50" aria-label="Move the line between joints and motion">
-        <p><b>Joints</b> found by YOLOv8</p>
-        <p><b>Motion</b> measured with OpenCV</p>
-      </div>
-
-      <div class="cctv-gets">
-        <p class="what"><span>You can’t tell who these two are.</span> <span>Neither can the model.</span></p>
-        <p>This drawing shows all that our hybrid <span class="keep">GCN-CNN</span> model gets: 17 joints of one person, and how everything moves from one frame to the next. Drag the line to compare them.</p>
-      </div>
-
-      <div class="cctv-result">
-        <p class="what">It judged 321 of 377 clips right.</p>
-        <p>That is 85.15%, on real surveillance clips from the <span class="keep">RWF-2000</span> dataset that we kept out of the training. A larger 3D network we trained to compare reached 88.86%, but its file is seven times the size.</p>
-        <p class="go"><a href="violent-action-detection-poster.html">See the poster</a></p>
-      </div>
-
-      <div class="wall" id="wall">
-        <svg id="clips" viewBox="0 0 692 230" role="img" aria-label="377 small screens, one for each clip. The model was wrong about 56 of them"></svg>
-        <ul class="tally" id="tally">
-          <li data-group="caught"><b>156</b> fights caught</li>
-          <li data-group="missed"><b>23</b> fights missed</li>
-          <li data-group="alarm"><b>33</b> false alarms</li>
-          <li data-group="cleared"><b>165</b> calm clips left alone</li>
-        </ul>
-        <div class="marks" id="marks" role="group" aria-label="Scores, pick one to see which clips count">
-          <button type="button" aria-pressed="true"><b>85.15%</b> accuracy</button>
-          <button type="button" aria-pressed="false"><b>82.54%</b> precision</button>
-          <button type="button" aria-pressed="false"><b>87.15%</b> recall</button>
-          <button type="button" aria-pressed="false"><b>84.78%</b> F1 score</button>
-        </div>
-        <p class="mark-why" id="mark-why" role="status">Of all 377 clips, it judged 321 right.</p>
-      </div>
-    </div>
-  </article>
-
   <div class="blocks">
     <article class="block kansei" id="kansei" aria-labelledby="kansei-title">
       <div class="shots">
@@ -326,13 +281,128 @@
   </div>
 </section>
 
+<section class="research" id="research" aria-labelledby="research-title">
+  <div class="wrap">
+    <h2 id="research-title">Two research papers</h2>
+    <p class="lead">Both are coursework from 2026, and neither is published. One I wrote with a team, the other on my own.</p>
+    <div class="sheets">
+      <article class="sheet" style="--fold: var(--peach)">
+        <p class="status">Unpublished manuscript</p>
+        <h3>Computer Vision and Deep Learning-Based Violent Action Detection Using a Hybrid GCN-CNN Model</h3>
+        <p>Lawrence Nathaniel, <b>Pande Gde Bramastha Narendra Kusuma Suyitna</b>, Dimas Elang Setyoko and Muhammad Rizki Nur Majiid</p>
+        <p>Research Methodology, BINUS University Semarang</p>
+        <p class="go"><a href="#cctv">See how it works</a> <a href="violent-action-detection-poster.html">See the poster</a></p>
+      </article>
+      <article class="sheet" style="--fold: var(--mint)">
+        <p class="status">Unpublished course paper</p>
+        <h3 lang="id">Sistem Triase Pasien Posyandu Berbasis Min-Heap</h3>
+        <p>In English: a min-heap triage system for Posyandu patients</p>
+        <p><b>Pande Gde Bramastha Narendra Kusuma Suyitna</b></p>
+        <p>Data Structures, School of Computer Science, BINUS University</p>
+        <p class="go"><a href="#triage">See how it works</a> <a href="https://youtu.be/a8jzNWnbYTM">Watch the presentation</a></p>
+      </article>
+    </div>
+  </div>
+
+  <article class="cctv" id="cctv" aria-labelledby="cctv-title">
+    <div class="wrap cctv-grid">
+      <div class="cctv-copy">
+        <h3 id="cctv-title">Violent Action Detection</h3>
+        <p class="what">Our research question: can a camera notice a fight without seeing faces?</p>
+        <p>Nobody stays sharp after hours of watching security cameras. Lawrence Nathaniel and I studied this together for our Research Methodology course, with Dimas Elang Setyoko and Muhammad Rizki Nur Majiid as supervisors. As a co-author of our course paper, I worked on the background and related work, the method, the evaluation and the poster. We built the models and ran the experiments in Google Colab as a team.</p>
+        <p class="tools">Python, PyTorch, YOLOv8, MobileNetV2, OpenCV, Google Colab</p>
+      </div>
+
+      <div class="screen" id="screen">
+        <div class="feed"><canvas id="feed" role="img" aria-label="A drawing of two people. First they give each other a high five, then they shove each other. Left of a line you see the joints of one person, right of it only colours where something moves"></canvas><p class="tag" id="tag" aria-hidden="true">Not a fight</p></div>
+        <input class="split" id="split" type="range" min="0" max="100" value="50" aria-label="Move the line between joints and motion">
+        <p><b>Joints</b> found by YOLOv8</p>
+        <p><b>Motion</b> measured with OpenCV</p>
+      </div>
+
+      <div class="cctv-gets">
+        <p class="what"><span>You can’t tell who these two are.</span> <span>Neither can the model.</span></p>
+        <p>This drawing shows all that our hybrid <span class="keep">GCN-CNN</span> model gets: 17 joints of one person, and how everything moves from one frame to the next. Drag the line to compare them.</p>
+      </div>
+
+      <div class="cctv-result">
+        <p class="what">It judged 321 of 377 clips right.</p>
+        <p>That is 85.15%, on real surveillance clips from the <span class="keep">RWF-2000</span> dataset that we kept out of the training. The manuscript reports 1.56 seconds per video. A larger 3D network we trained to compare reached 88.86%, but its file is seven times the size.</p>
+        <p class="go"><a href="violent-action-detection-poster.html">See the poster</a></p>
+      </div>
+
+      <div class="wall" id="wall">
+        <svg id="clips" viewBox="0 0 692 230" role="img" aria-label="377 small screens, one for each clip. The model was wrong about 56 of them"></svg>
+        <ul class="tally" id="tally">
+          <li data-group="caught"><b>156</b> fights caught</li>
+          <li data-group="missed"><b>23</b> fights missed</li>
+          <li data-group="alarm"><b>33</b> false alarms</li>
+          <li data-group="cleared"><b>165</b> calm clips left alone</li>
+        </ul>
+        <div class="marks" id="marks" role="group" aria-label="Scores, pick one to see which clips count">
+          <button type="button" aria-pressed="true"><b>85.15%</b> accuracy</button>
+          <button type="button" aria-pressed="false"><b>82.54%</b> precision</button>
+          <button type="button" aria-pressed="false"><b>87.15%</b> recall</button>
+          <button type="button" aria-pressed="false"><b>84.78%</b> F1 score</button>
+        </div>
+        <p class="mark-why" id="mark-why" role="status">Of all 377 clips, it judged 321 right.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="triage" id="triage" aria-labelledby="triage-title">
+    <div class="wrap triage-grid">
+      <div class="triage-copy">
+        <h3 id="triage-title">Posyandu Triage</h3>
+        <p class="what">Who should the health post see first?</p>
+        <p>At a Posyandu, a monthly community health post, people are usually seen in the order they arrive. So a pregnant woman with dangerously high blood pressure can end up waiting behind a routine check. For my Data Structures final I wrote a paper about this, and a C program that keeps everyone in a min-heap. The most urgent patient is always at the top.</p>
+        <p class="tools">C, min-heap, priority queue</p>
+        <p class="go"><a href="https://youtu.be/a8jzNWnbYTM">Watch the presentation, in Indonesian</a></p>
+      </div>
+
+      <div class="heap" id="heap">
+        <div class="tree" id="tree" role="img">
+          <svg class="edges" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 12L25 50"/><path d="M50 12L75 50"/><path d="M25 50L12.500 88"/><path d="M25 50L37.500 88"/><path d="M75 50L62.500 88"/><path d="M75 50L87.500 88"/></svg>
+        </div>
+        <div class="queue" aria-hidden="true"><p>In the order they arrived</p><ol id="line"></ol></div>
+        <p class="heap-say" id="heap-say" role="status">Seven made-up patients are waiting. Who goes first?</p>
+        <div class="heap-go">
+          <button class="sign-btn" id="heap-call" type="button">Call the next patient</button>
+          <button class="plain-btn" id="heap-add" type="button">Someone arrives</button>
+        </div>
+      </div>
+
+      <div class="basis">
+        <p class="what">The number isn’t a guess.</p>
+        <p>It follows the WHO growth standards for toddlers and the Ministry of Health’s blood pressure limits for pregnant women.</p>
+        <ul class="scale">
+          <li class="now"><b>1 to 3</b> Critical: below −3 SD, or 160/110 and up</li>
+          <li class="soon"><b>4 to 7</b> Needs attention: −3 to −2 SD, or from 140/90</li>
+          <li class="later"><b>8 to 10</b> Routine: everything milder</li>
+        </ul>
+      </div>
+
+      <div class="facts">
+        <div>
+          <p class="what">Calling someone is quick.</p>
+          <p>It takes O(log n) steps. Sorting the whole line again every time would take O(n log n). In the paper, 30 automated tests check that the order still holds after every change.</p>
+        </div>
+        <div>
+          <p class="what">One problem is still open.</p>
+          <p>Urgency is all it looks at. If urgent patients keep coming, someone with a routine check could wait all day. The paper suggests counting the waiting time as well.</p>
+        </div>
+      </div>
+    </div>
+  </article>
+</section>
+
 <section class="about" id="about" aria-labelledby="about-title">
   <div class="wrap about-grid">
     <figure class="mirror"><span class="glass"><img src="img/bram-car.webp" width="1020" height="575" loading="lazy" alt="Bram leaning on a white car at night, with its headlights on"></span></figure>
     <div>
       <h2 id="about-title">Who’s driving</h2>
       <p class="big">I’m Pande Gde Bramastha Narendra Kusuma Suyitna, but Bram is fine. I’m in my third year, in the Mobile and Game Technology stream.</p>
-      <p>I like cars, which explains four of the eight projects. Once a month I also help a Posyandu, a community health post, with its data. After I graduate in 2028 I want to go on to a master’s degree.</p>
+      <p>I like cars, which explains four of the seven projects. Once a month I also help a Posyandu, a community health post, with its data. After I graduate in 2028 I want to go on to a master’s degree.</p>
     </div>
   </div>
 
@@ -356,7 +426,7 @@
         <li><h3>2018</h3><p><b>SMP Kesatrian 2 Semarang</b>Junior high school, until 2021.</p></li>
         <li><h3>2021</h3><p><b>SMA Negeri 6 Semarang</b>Senior high school, until 2024.</p></li>
         <li><h3>2024</h3><p><b>BINUS University</b>Started Computer Science in Semarang, and joined KMH, HIMTI and IMCB.</p></li>
-        <li><h3>2026</h3><p><b>Eight projects in one year</b>Anterin went online, and Driving Buddy became my capstone.</p></li>
+        <li><h3>2026</h3><p><b>Seven projects and two papers</b>Anterin went online, and Driving Buddy became my capstone.</p></li>
         <li class="open"><h3>February 2027</h3><p><b>An internship</b>In data, backend or mobile development. This stop is still open.</p></li>
         <li><h3>2028</h3><p><b>Graduation</b>Bachelor of Computer Science.</p></li>
       </ol>
@@ -417,6 +487,7 @@
 
 <script src="js/scene.js"></script>
 <script src="js/people.js"></script>
+<script src="js/triage.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

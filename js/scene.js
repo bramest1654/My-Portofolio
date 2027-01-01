@@ -34,9 +34,11 @@
   const BILLBOARDS = [
     ['Anterin', '#17233A', '#FFFFFF', '#E0B84C'],
     ['Driving Buddy', '#F26A1B', '#FFFFFF', '#FFD9BF'],
+    ['OmniCTI', '#BDB6FF', '#1E2B32', '#1E2B32'],
+    ['ReadyToPark', '#1B5FA6', '#FFFFFF', '#FFFFFF'],
+    ['Kansei', '#FFC629', '#1E2B32', '#D93A17'],
     ['PosyanduKu', '#FFFFFF', '#0B7A4B', '#8ED3A4'],
     ['GamerMind', '#12343B', '#8BE7DC', '#1F5660'],
-    ['Kansei', '#FFC629', '#1E2B32', '#D93A17'],
   ];
 
   const path = d => new Path2D(d);

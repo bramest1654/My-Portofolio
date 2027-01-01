@@ -183,10 +183,10 @@
     const CAST = {
       word: 'main h2, .projects h3',
       screen: '.browser, .anterin .phone, .buddy-phones .phone, .trio .phone',
-      sign: '.sleep, .tabs button, .post, .film-nav button, .contact-copy .sign-btn',
+      sign: '.sleep, .plates button, .tabs button, .post, .film-nav button, .contact-copy .sign-btn',
       hang: '.mirror, .board',
       stop: '.route li, .groups > div',
-      dot: '.score, .eyes',
+      dot: '.score, .eyes, .limit',
     };
 
     const waiting = new Map();
@@ -304,6 +304,101 @@
       if (alarm > 0 && (alarm -= dt) <= 0) { alarm = .001; endAlarm(); }
       if (note > 0 && (note -= dt) <= 0 && !holding) text.textContent = 'Hold to close the eyes';
     }, '0px');
+  }
+
+  /* ---------- OmniCTI: four links drive up to the barrier ---------- */
+  {
+    // The verdicts are the ones the live app gave on 1 January 2027. `odd` is what gives the link away.
+    const LINKS = [
+      { url: 'tokopedia.com', odd: [], score: 0, level: 'safe', name: 'Safe.', why: 'This is the shop’s own address.' },
+      { url: 'tokopedla.com', odd: ['l'], score: 55, level: 'danger', name: 'Phishing.', why: 'One letter away from tokopedia.com.' },
+      { url: 'bit.ly/3xQ7', odd: ['bit.ly'], score: 30, level: 'warning', name: 'Suspicious.', why: 'A short link hides where it really goes.' },
+      { url: 'bca-verifikasi.xyz', odd: ['bca', '.xyz'], score: 100, level: 'danger', name: 'Phishing.', why: 'A bank’s name on an address the bank doesn’t own, with an ending scammers like.' },
+    ];
+    const check = $('#check'), car = $('#g-car'), plate = $('#g-plate'), mark = $('#g-mark'), scan = $('#g-scan'), verdict = $('#verdict'), buttons = $$('#plates button');
+    const pause = ms => new Promise(done => setTimeout(done, ms));
+    let turn = 0, parked = true;
+
+    const dress = link => {
+      let html = link.url; for (const bit of link.odd) html = html.replace(bit, `<tspan class="odd">${bit}</tspan>`);
+      plate.innerHTML = html; check.dataset.level = link.level;
+      mark.setAttribute('d', link.odd.map(bit => { const at = link.url.indexOf(bit); return `M${plate.getStartPositionOfChar(at).x} 429H${plate.getEndPositionOfChar(at + bit.length - 1).x}`; }).join('') || 'M0 0');
+    };
+    const tell = link => {
+      $('b', verdict).textContent = link.score; $('strong', verdict).textContent = link.name; $('span', verdict).lastChild.data = ' ' + link.why;
+      check.classList.add('told'); check.classList.remove('mute');
+    };
+    // The car comes out of the distance, and leaves either backwards or past you.
+    const MOVES = {
+      arrive: [[{ transform: 'scale(.04)', opacity: 0 }, { opacity: 1, offset: .1 }, { transform: 'none', opacity: 1 }], 950, 'cubic-bezier(.2, .7, .2, 1)'],
+      reverse: [[{ transform: 'none', opacity: 1 }, { opacity: 1, offset: .9 }, { transform: 'scale(.04)', opacity: 0 }], 420, 'cubic-bezier(.6, 0, .9, .4)'],
+      pass: [[{ transform: 'none', opacity: 1 }, { opacity: 1, offset: .5 }, { transform: 'scale(1.700)', opacity: 0 }], 340, 'cubic-bezier(.5, 0, .9, .5)'],
+    };
+    const move = name => { const [frames, duration, easing] = MOVES[name]; return car.animate(frames, { duration, easing, fill: 'forwards' }).finished; };
+
+    async function inspect(i) {
+      const mine = ++turn, link = LINKS[i], stale = () => mine !== turn;
+      buttons.forEach((b, n) => b.setAttribute('aria-pressed', n === i));
+      if (calm) { dress(link); tell(link); return; }
+      check.classList.add('mute');
+      const open = check.classList.contains('told') && check.dataset.level === 'safe';
+      if (!open) check.classList.remove('told');
+      if (parked) { parked = false; await move(open ? 'pass' : 'reverse'); if (stale()) return; }
+      check.classList.remove('told'); dress(link);
+      await move('arrive'); if (stale()) return;
+      parked = true;
+      await scan.animate([{ transform: 'none', opacity: .75 }, { transform: 'translateX(322px)', opacity: .75 }], { duration: 520, easing: 'ease-in-out' }).finished; if (stale()) return;
+      await pause(120); if (!stale()) tell(link);
+    }
+    buttons.forEach((b, i) => b.addEventListener('click', () => inspect(i)));
+
+    // The page arrives with the second link already judged. With motion on, it drives up when you get there.
+    dress(LINKS[1]); document.fonts?.ready.then(() => { if (!turn) dress(LINKS[1]); });
+    check.classList.add('told');
+    if (!calm && check.getBoundingClientRect().top > innerHeight) {
+      check.classList.remove('told'); check.classList.add('mute'); parked = false; car.style.opacity = 0;
+      once($('#gate'), () => { if (!turn) inspect(1); car.style.opacity = ''; }, .55);
+    }
+  }
+
+  /* ---------- OmniCTI: nine sources start at the same time and merge into one road ---------- */
+  {
+    const svg = $('#lanes'), section = $('#omni'), copy = $('.omni-copy'), desk = $('.desk'), NAMES = ['Shodan', 'Censys', 'VirusTotal', 'LeakIX', 'AlienVault', 'ZoomEye', 'AbuseIPDB', 'ThreatBook', 'IPinfo'];
+    const PAINT = ['#f4502c', '#ffffff', '#ffc629', '#8fd6f2', '#8ed3a4', '#ffffff', '#ffc629', '#f4502c', '#8fd6f2'];
+    const ORDER = [3, 0, 6, 1, 8, 4, 2, 7, 5];        // who answers first
+    let tracks = [], cars = [], clock = 0, shape = '';
+
+    function build() {
+      const W = section.clientWidth, small = W <= 640, wide = W > 960, row = small ? 27 : wide ? 36 : 34, lane = row - (small ? 4 : 6), road = small ? 52 : 86;
+      // On wide screens the lanes start under the text and sweep down below everything else.
+      const H = wide ? Math.round(section.getBoundingClientRect().bottom - copy.getBoundingClientRect().bottom - 58) : row * 9 + (small ? 30 : 46);
+      if (shape === (shape = `${W} ${H}`)) return;
+      const left = copy.getBoundingClientRect().left, bend = left + (small ? 108 : 140), join = wide ? Math.min(left + 640, 2 * (desk.getBoundingClientRect().left - 100) - bend) : W * .86, out = H - road / 2;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.height = H + 'px';
+      const follow = i => { const y = row * (i + .5), e = out + (i - 4) * (road - lane * .5) / 9, m = (bend + join) / 2; return `M-60 ${y}H${bend}C${m} ${y} ${m} ${e} ${join} ${e}H${W + 80}`; };
+      const d = NAMES.map((_, i) => follow(i)), lines = NAMES.slice(1).map((_, i) => follow(i + .5));
+      svg.innerHTML = `<path d="M${join - 2} ${out}H${W + 90}" stroke="#33434b" stroke-width="${road}"/>`
+        + d.map(p => `<path d="${p}" fill="none" stroke="#33434b" stroke-width="${lane}"/>`).join('')
+        + `<linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="${bend + (join - bend) * .16}" y1="0" x2="${bend + (join - bend) * .74}" y2="0"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`
+        + lines.map(p => `<path d="${p}" fill="none" stroke="url(#fade)" stroke-width="${small ? 2 : 2.500}" stroke-dasharray="${small ? '9 9' : '15 14'}"/>`).join('')
+        + (wide ? `<path d="M${join + 20} ${out}H${W + 90}" stroke="#ffc629" stroke-width="6" stroke-dasharray="34 30"/>` : '')
+        + NAMES.map((n, i) => `<text x="${left}" y="${row * (i + .5) + (small ? 5.500 : 6.800)}" font-size="${small ? 14.500 : 18}">${n}</text>`).join('')
+        + PAINT.map(c => `<g class="l-car"><g transform="scale(${small ? .52 : .7})"><rect x="-30" y="-15" width="60" height="30" rx="9" fill="${c}"/><path d="M8-12Q15 0 8 12L-1 10Q4 0-1-10Z" fill="#22303a"/><path d="M-21-11Q-25 0-21 11L-14 9.500Q-17 0-14-9.500Z" fill="#22303a"/><path d="M26-9h5v5h-5zM26 4h5v5h-5z" fill="#fff3c9"/></g></g>`).join('');
+      cars = $$('.l-car', svg);
+      tracks = d.map(p => { const line = document.createElementNS('http://www.w3.org/2000/svg', 'path'); line.setAttribute('d', p); const total = line.getTotalLength(), n = Math.ceil(total / 8); return { total, spots: Array.from({ length: n + 1 }, (_, k) => line.getPointAtLength(total * k / n)) }; });
+      place();
+    }
+    function place() {
+      cars.forEach((car, i) => {
+        const { total, spots } = tracks[i], rank = ORDER.indexOf(i), speed = total / (2.600 + rank * .42), at = clamp(clock * speed / total, 0, 1) * (spots.length - 1);
+        const k = Math.min(spots.length - 2, Math.floor(at)), a = spots[k], b = spots[k + 1], f = at - k;
+        car.setAttribute('transform', `translate(${mix(a.x, b.x, f).toFixed(1)} ${mix(a.y, b.y, f).toFixed(1)}) rotate(${(Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI).toFixed(1)})`);
+      });
+    }
+    build();
+    const size = new ResizeObserver(() => build()); size.observe(section); size.observe(copy);
+    if (calm) { clock = 1.900; place(); }
+    else whileVisible(svg, dt => { clock += dt; if (clock > 7.200) clock = 0; place(); });
   }
 
   /* ---------- Kansei: pick a game mode ---------- */

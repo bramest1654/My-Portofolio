@@ -70,8 +70,8 @@
 
 <section class="projects" id="projects" aria-labelledby="projects-title">
   <div class="wrap">
-    <h2 id="projects-title">Six projects. Four have wheels.</h2>
-    <p class="lead">All of them are from 2026. Five with a team, one on my own.</p>
+    <h2 id="projects-title">Seven projects. Four have wheels.</h2>
+    <p class="lead">All of them are from 2026. Six with a team, one on my own.</p>
   </div>
 
   <article class="anterin wrap" aria-labelledby="anterin-title">
@@ -123,6 +123,73 @@
         <figure class="phone" data-shift="40"><img src="img/buddy-welcome.webp" width="539" height="1169" loading="lazy" alt="Welcome screen of the Driving Buddy app"></figure>
         <figure class="phone" data-shift="80"><img src="img/buddy-drive.webp" width="539" height="1169" loading="lazy" alt="Driving screen with speed, tiredness index and eye measurements"></figure>
         <figure class="phone" data-shift="20"><img src="img/buddy-card.webp" width="539" height="1169" loading="lazy" alt="Trip card with duration, distance and a safety score"></figure>
+      </div>
+    </div>
+  </article>
+
+  <article class="omni" id="omni" aria-labelledby="omni-title">
+    <div class="wrap omni-grid">
+      <div class="omni-copy">
+        <h3 id="omni-title">OmniCTI</h3>
+        <p class="what">A checkpoint for links and websites you don’t trust.</p>
+        <p>Our Software Engineering project, with a team of six. It knows the tricks fake links use: a swapped letter, a borrowed bank name, a hidden destination. A Random Forest model looks at the link as well.</p>
+        <p class="tools">Go, Python, scikit-learn, Gemini API, Docker</p>
+        <p class="go"><a href="https://omnicti-web.vercel.app/phishing">Check a link yourself</a> <a href="https://github.com/AllenGTx/omnicti-web">Team code on GitHub</a></p>
+      </div>
+
+      <div class="check" id="check" data-level="danger">
+        <svg class="gate" id="gate" viewBox="0 0 700 484" role="img" aria-label="A red car waits at a barrier. Its number plate is the link being checked, and a traffic light shows the verdict">
+          <defs>
+            <pattern id="stripes" width="46" height="30" patternUnits="userSpaceOnUse" patternTransform="skewX(-28)"><rect width="46" height="30" fill="#fff"/><rect width="23" height="30" fill="#d93a17"/></pattern>
+          </defs>
+          <path class="g-road" d="M334 190H366L760 486H-60Z"/>
+          <path class="g-edge" d="M334 190L-60 486M366 190L760 486"/>
+          <g class="g-car" id="g-car">
+            <ellipse cx="350" cy="464" rx="212" ry="12" fill="#10191e" opacity=".4"/>
+            <path class="g-ink" d="M164 396h62v56a12 12 0 0 1-12 12h-38a12 12 0 0 1-12-12zM474 396h62v56a12 12 0 0 1-12 12h-38a12 12 0 0 1-12-12z"/>
+            <path class="g-body" d="M168 262q-4-22 18-24l22-1 6 27zM532 262q4-22-18-24l-22-1-6 27z"/>
+            <path class="g-body" d="M222 300L258 204Q264 188 282 188H418Q436 188 442 204L478 300Z"/>
+            <path class="g-glass" d="M250 290L279 215Q283 206 292 206H408Q417 206 421 215L450 290Z"/>
+            <g class="who who-ok"><path d="M268 290q2-34 36-34t36 34z" fill="#7a2430"/><circle cx="304" cy="242" r="20" fill="#c08a66"/><path d="M283 240q0-24 22-23t20 23q-10-10-24-10-12 1-18 10z" fill="#1b1412"/><path d="M296 250q8 7 16 0" fill="none" stroke="#1b1412" stroke-width="3" stroke-linecap="round"/><circle cx="297" cy="241" r="2.600" fill="#1b1412"/><circle cx="311" cy="241" r="2.600" fill="#1b1412"/></g>
+            <g class="who who-mask"><path d="M266 290q2-36 38-36t38 36z" fill="#10191e"/><circle cx="304" cy="241" r="22" fill="#10191e"/><rect x="287" y="233" width="34" height="13" rx="6.500" fill="#f2d3b8"/><circle cx="296" cy="239.500" r="3.400" fill="#10191e"/><circle cx="312" cy="239.500" r="3.400" fill="#10191e"/><path d="M288 231l12 4M320 231l-12 4" stroke="#10191e" stroke-width="5"/></g>
+            <path class="who who-dark" d="M250 290L279 215Q283 206 292 206H408Q417 206 421 215L450 290Z" fill="#22303a"/>
+            <path d="M352 290L384 206H404L372 290Z" fill="#fff" opacity=".34"/>
+            <rect class="g-body" x="134" y="284" width="432" height="162" rx="48"/>
+            <path d="M176 303Q350 292 524 303" fill="none" stroke="#ff8a68" stroke-width="9" stroke-linecap="round"/>
+            <circle class="g-lamp" cx="192" cy="342" r="28"/><circle class="g-lamp" cx="508" cy="342" r="28"/>
+            <rect class="g-ink" x="246" y="326" width="208" height="30" rx="15"/>
+            <rect x="172" y="376" width="356" height="62" rx="10" fill="#fff" stroke="#1e2b32" stroke-width="8"/>
+            <text class="g-plate" id="g-plate" x="350" y="420" text-anchor="middle">tokoped<tspan class="odd">l</tspan>a.com</text>
+            <path class="g-mark" id="g-mark"/>
+            <rect class="g-scan" id="g-scan" x="176" y="380" width="26" height="54" rx="5"/>
+          </g>
+          <g class="g-arm g-left"><rect x="48" y="286" width="294" height="30" rx="15"/></g>
+          <g class="g-arm g-right"><rect x="358" y="286" width="294" height="30" rx="15"/></g>
+          <path class="g-pole" d="M28 262a12 12 0 0 1 12-12h32a12 12 0 0 1 12 12v206H28zM616 262a12 12 0 0 1 12-12h32a12 12 0 0 1 12 12v206h-56z"/>
+          <circle class="g-ink" cx="56" cy="301" r="12"/><circle class="g-ink" cx="644" cy="301" r="12"/>
+          <path class="g-ink" d="M637 236h14v16h-14zM612 92a24 24 0 0 1 24-24h16a24 24 0 0 1 24 24v124a24 24 0 0 1-24 24h-16a24 24 0 0 1-24-24z"/>
+          <g class="lamps"><circle class="halo" cx="644" cy="104" r="26"/><circle class="red" cx="644" cy="104" r="18"/><circle class="amber" cx="644" cy="154" r="18"/><circle class="green" cx="644" cy="204" r="18"/></g>
+        </svg>
+        <div class="desk">
+          <p>There are no cars in this project, so I gave the links number plates. Pick one and see the score OmniCTI gave it.</p>
+          <div class="plates" id="plates">
+            <button type="button" aria-pressed="false">tokopedia.com</button>
+            <button type="button" aria-pressed="true">tokopedla.com</button>
+            <button type="button" aria-pressed="false">bit.ly/3xQ7</button>
+            <button type="button" aria-pressed="false">bca-verifikasi.xyz</button>
+          </div>
+          <p class="verdict" id="verdict" role="status"><b>55</b><span><strong>Phishing.</strong> One letter away from tokopedia.com.</span></p>
+        </div>
+      </div>
+
+      <svg class="lanes" id="lanes" role="img" aria-label="Nine lanes merge into one road: Shodan, Censys, VirusTotal, LeakIX, AlienVault, ZoomEye, AbuseIPDB, ThreatBook and IPinfo"></svg>
+
+      <div class="sources">
+        <span class="limit" aria-hidden="true">20</span>
+        <div>
+          <p class="what">For a whole website, it asks nine sources at once.</p>
+          <p>A Go backend sends the nine requests in parallel and turns the answers into one format. Each source can add 20 points at most out of 100, so a high score needs more than one of them to agree. Old findings count less, half as much after 30 days. Gemini writes the report, and Groq takes over if Gemini fails.</p>
+        </div>
       </div>
     </div>
   </article>
@@ -219,7 +286,7 @@
     <div>
       <h2 id="about-title">Who’s driving</h2>
       <p class="big">I’m Pande Gde Bramastha Narendra Kusuma Suyitna, but Bram is fine. I’m in my third year, in the Mobile and Game Technology stream.</p>
-      <p>I like cars, which explains four of the six projects. Once a month I also help a Posyandu, a community health post, with its data. After I graduate in 2028 I want to go on to a master’s degree.</p>
+      <p>I like cars, which explains four of the seven projects. Once a month I also help a Posyandu, a community health post, with its data. After I graduate in 2028 I want to go on to a master’s degree.</p>
     </div>
   </div>
 
@@ -243,7 +310,7 @@
         <li><h3>2018</h3><p><b>SMP Kesatrian 2 Semarang</b>Junior high school, until 2021.</p></li>
         <li><h3>2021</h3><p><b>SMA Negeri 6 Semarang</b>Senior high school, until 2024.</p></li>
         <li><h3>2024</h3><p><b>BINUS University</b>Started Computer Science in Semarang, and joined KMH, HIMTI and IMCB.</p></li>
-        <li><h3>2026</h3><p><b>Six projects in one year</b>Anterin went online, and Driving Buddy became my capstone.</p></li>
+        <li><h3>2026</h3><p><b>Seven projects in one year</b>Anterin went online, and Driving Buddy became my capstone.</p></li>
         <li class="open"><h3>February 2027</h3><p><b>An internship</b>In data, backend or mobile development. This stop is still open.</p></li>
         <li><h3>2028</h3><p><b>Graduation</b>Bachelor of Computer Science.</p></li>
       </ol>

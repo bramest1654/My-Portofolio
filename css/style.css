@@ -12,6 +12,7 @@
   --red: #d93a17;
   --leaf: #8ed3a4;
   --field: #c3e8cb;
+  --violet: #bdb6ff;
   --muted: #4d5d65;
   --gutter: clamp(20px, 5vw, 72px);
   --out: cubic-bezier(.16, 1, .3, 1);
@@ -174,6 +175,69 @@ h3 { font-size: clamp(30px, 3.300vw, 46px); font-weight: 850; line-height: 1.05;
 .lot .free { fill: #21c268; fill-opacity: .5; stroke: #21c268; stroke-width: 2.500px; }
 .park-lot figcaption { margin-top: 12px; font-size: 16px; line-height: 1.4; }
 .park :focus-visible { outline-color: var(--yellow); }
+
+/* A checkpoint: the link is the number plate, the verdict is the traffic light. */
+.omni { position: relative; background: var(--violet); overflow: hidden; overflow: clip; --lane: var(--ink); }
+.omni .tools { color: var(--ink); }
+.omni .what { text-wrap: balance; }
+.omni-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 clamp(36px, 6vw, 96px); align-items: start; padding-block: clamp(64px, 7vw, 110px) clamp(136px, 11.500vw, 172px); }
+.omni-copy, .check, .sources { position: relative; z-index: 1; }
+.omni-copy > * + * { margin-top: 16px; }
+.omni-copy .what { margin-top: 8px; }
+.gate { width: 100%; overflow: hidden; }
+.g-road { fill: var(--asphalt); }
+.g-edge { fill: none; stroke: var(--white); stroke-width: 9; }
+.g-ink { fill: var(--ink); }
+.g-body { fill: #f4502c; stroke: var(--ink); stroke-width: 10; stroke-linejoin: round; }
+.g-glass { fill: #a9dce8; }
+.g-lamp { fill: #fff3c9; stroke: var(--ink); stroke-width: 9; }
+.g-pole { fill: var(--yellow); stroke: var(--ink); stroke-width: 10; }
+.g-arm rect { fill: url(#stripes); stroke: var(--ink); stroke-width: 8; }
+.g-plate { fill: var(--ink); font-size: 39px; font-weight: 850; letter-spacing: -.01em; }
+.g-scan { fill: var(--yellow); opacity: 0; }
+.who { display: none; }
+[data-level=safe] .who-ok, [data-level=danger] .who-mask, [data-level=warning] .who-dark { display: inline; }
+.lamps circle { fill: #4a5a62; }
+.lamps .halo { opacity: 0; }
+.g-car { transform-origin: 350px 190px; }
+.g-left { transform-origin: 56px 301px; }
+.g-right { transform-origin: 644px 301px; }
+/* `told` is set once the verdict is in. Until then the light is off and the barrier is down. */
+.told[data-level=danger] .red, .told[data-level=danger] .halo { fill: #ff4d42; }
+.told[data-level=warning] .amber, .told[data-level=warning] .halo { fill: var(--yellow); }
+.told[data-level=safe] .green, .told[data-level=safe] .halo { fill: #37d67a; }
+.told .halo { opacity: .36; }
+.told[data-level=warning] .halo { transform: translateY(50px); }
+.told[data-level=safe] .halo { transform: translateY(100px); }
+.told[data-level=safe] .g-left { transform: rotate(-76deg); }
+.told[data-level=safe] .g-right { transform: rotate(76deg); }
+.told .odd { fill: var(--red); }
+.g-mark { fill: none; stroke: var(--red); stroke-width: 5; opacity: 0; }
+.told .g-mark { opacity: 1; }
+.g-arm { transition: transform .9s cubic-bezier(.3, 1.3, .5, 1); }
+.lamps circle { transition: fill .15s, opacity .25s; }
+.desk { padding: 4px clamp(18px, 2.400vw, 34px) clamp(34px, 3.200vw, 46px); margin-top: -1px; background: repeating-linear-gradient(110deg, var(--night) 0 43.230px, var(--white) 43.230px 86.450px) 0 100% / 92px 12px repeat-x var(--asphalt); color: var(--white); }
+.plates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 18px; }
+.plates button { min-height: 60px; padding: 12px 8px 7px; border: 0; border-radius: 9px; background: var(--white); color: var(--ink); box-shadow: inset 0 0 0 3px var(--white), inset 0 0 0 5px var(--ink); font-size: clamp(17px, 1.600vw, 23px); font-weight: 800; line-height: 1.2; letter-spacing: -.01em; transition: transform .25s var(--out), background-color .2s, box-shadow .2s; }
+.plates button:hover { transform: rotate(-1deg) scale(1.020); }
+.plates button:active { transform: scale(.975); }
+.plates button[aria-pressed=true] { background: var(--yellow); box-shadow: inset 0 0 0 3px var(--yellow), inset 0 0 0 5px var(--ink); }
+.desk :focus-visible { outline-color: var(--white); }
+.verdict { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; min-height: 92px; margin-top: 20px; line-height: 1.4; }
+.verdict b { min-width: 1.620em; padding-top: .12em; font-size: clamp(54px, 5vw, 72px); font-weight: 900; line-height: .85; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.verdict strong { display: block; font-size: clamp(21px, 1.800vw, 26px); font-weight: 850; line-height: 1.25; }
+[data-level=danger] .verdict b { color: #ff8a80; }
+[data-level=warning] .verdict b { color: var(--yellow); }
+[data-level=safe] .verdict b { color: #6fe3a0; }
+.verdict > * { transition: opacity .2s; }
+.js .mute .verdict > * { opacity: 0; }
+
+/* Nine sources start together and merge into one road. The round sign is a speed limit: 20 points each. */
+.lanes { position: absolute; left: 0; bottom: 0; width: 100%; }
+.lanes text { fill: var(--white); font-weight: 750; letter-spacing: -.005em; }
+.sources { grid-column: 2; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(18px, 2.400vw, 34px); align-items: start; margin-top: clamp(40px, 4vw, 62px); }
+.sources p + p { margin-top: 10px; }
+.limit { display: grid; place-items: center; width: clamp(92px, 8.600vw, 124px); aspect-ratio: 1; margin: 4px; padding-top: .12em; border: clamp(12px, 1.150vw, 16px) solid var(--red); border-radius: 50%; background: var(--white); box-shadow: 0 0 0 4px var(--white); font-size: clamp(40px, 3.900vw, 56px); font-weight: 900; line-height: 1; letter-spacing: -.04em; }
 
 .blocks { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
 .block { display: flex; flex-direction: column; justify-content: space-between; gap: 34px; padding-bottom: clamp(40px, 4.500vw, 68px); overflow: hidden; overflow: clip; }
@@ -350,6 +414,10 @@ main { overflow-x: clip; }
   .park-copy { grid-column: 1 / -1; padding-bottom: 36px; }
   .park-lot, .park-app { padding-top: 28px; }
   .park-lot::before { display: none; }
+  .omni-grid { grid-template-columns: minmax(0, 1fr); padding-bottom: clamp(56px, 8vw, 90px); }
+  .check { margin-top: 30px; }
+  .lanes { position: static; width: calc(100% + var(--gutter) * 2); max-width: none; margin: 44px calc(-1 * var(--gutter)) 0; }
+  .sources { grid-column: auto; margin-top: 34px; }
   .kansei, .posyandu, .gamermind, .garage { grid-column: 1 / -1; }
   .gantry { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 44px; }
   .trio { height: min(74vw, 520px); }
@@ -375,6 +443,16 @@ main { overflow-x: clip; }
   .ear { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .try { position: relative; }
   .bubble { top: auto; bottom: -8px; left: 0; right: 0; max-width: none; border-radius: 18px; transform-origin: 50% 100%; }
+
+  .check { margin-inline: calc(-1 * var(--gutter)); }
+  .desk { padding-inline: var(--gutter); }
+  .plates { gap: 10px; }
+  .plates button { font-size: clamp(13.500px, 4.350vw, 16.500px); }
+  .verdict { gap: 14px; min-height: 104px; }
+  .sources { gap: 16px; align-items: center; margin-top: 26px; }
+  .sources > div { display: contents; }
+  .sources p + p { grid-column: 1 / -1; margin: 0; }
+  .limit { width: 84px; font-size: 38px; border-width: 11px; }
 
   .about-grid { grid-template-columns: minmax(0, 1fr); }
   .mirror { padding: 10px 10px 12px; border-radius: 32px 32px 54px 54px; }

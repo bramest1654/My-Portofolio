@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Posyandu Triage, a research paper</title>
+<meta name="description" content="Course paper by Bram, not published: a min-heap that calls the most urgent patient at a community health post first.">
+<meta name="theme-color" content="#a4e3da">
+<link rel="canonical" href="https://bramasthanarendra.com/posyandu-triage.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://bramasthanarendra.com/posyandu-triage.html">
+<meta property="og:title" content="Posyandu Triage, a research paper">
+<meta property="og:description" content="Course paper by Bram, not published: a min-heap that calls the most urgent patient at a community health post first.">
+<meta property="og:image" content="https://bramasthanarendra.com/img/share-triage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="font/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/poster.css">
+</head>
+<body style="--tone: #a4e3da">
+<header><a class="plate" href="./" aria-label="Bram, to the portfolio">Bram</a></header>
+<main>
+  <h1>Posyandu Triage</h1>
+  <p><b><span lang="id">Sistem Triase Pasien Posyandu Berbasis Min-Heap</span>.</b> Pande Gde Bramastha Narendra Kusuma Suyitna. Data Structures, School of Computer Science, BINUS University, 2026.</p>
+  <p>This is a course paper, not a published one. It asks who a Posyandu, a monthly community health post, should see first, and answers with a min-heap written in C.</p>
+  <p class="go"><a href="https://youtu.be/a8jzNWnbYTM">Watch the presentation, in Indonesian</a> <a href="./#triage">Try it yourself</a> <a href="./#research">Both research papers</a></p>
+  <img src="img/triage-heap.webp" width="1920" height="1008" alt="Seven made-up patients in a min-heap, drawn as a tree. A pregnant woman with a blood pressure of 172/115 is at the top with urgency 1">
+
+  <h2>How urgent is urgent?</h2>
+  <div class="roll"><table>
+    <thead><tr><th scope="col">Urgency</th><th scope="col">Toddlers, WHO growth standards</th><th scope="col">Pregnant women, Ministry of Health</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">1 to 3, critical</th><td>Below −3 SD</td><td>160/110 mmHg and up</td></tr>
+      <tr><th scope="row">4 to 7, needs attention</th><td>−3 to −2 SD</td><td>140/90 to 159/109 mmHg</td></tr>
+      <tr><th scope="row">8 to 10, routine</th><td>−2 SD and up</td><td>Below 140/90 mmHg</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>What came out of it</h2>
+  <p>Calling the most urgent patient takes O(log n) steps, where sorting the whole line again would take O(n log n). 30 automated tests check that the order still holds after every change.</p>
+  <p>One problem is still open. Patients with low urgency can wait very long when urgent ones keep coming, so the paper suggests counting the waiting time as well.</p>
+</main>
+</body>
+</html>

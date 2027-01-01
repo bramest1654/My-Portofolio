@@ -235,7 +235,8 @@
 
       <div class="cctv-result">
         <p class="what">It judged 321 of 377 clips right.</p>
-        <p>That is 85.15%, on real surveillance clips from the <span class="keep">RWF-2000</span> dataset that we kept out of the training. A larger 3D network we trained to compare reached 88.86%, but its file is seven times the size.</p>
+        <p>That is 85.15%, on real surveillance clips from the <span class="keep">RWF-2000</span> dataset that we kept out of the training. Our poster puts the speed at 1.56 seconds per clip. A larger 3D network we trained to compare reached 88.86%, but its file is seven times the size.</p>
+        <p class="go"><a href="violent-action-detection-poster.html">See the poster</a></p>
       </div>
 
       <div class="wall" id="wall">
@@ -246,6 +247,13 @@
           <li data-group="alarm"><b>33</b> false alarms</li>
           <li data-group="cleared"><b>165</b> calm clips left alone</li>
         </ul>
+        <div class="marks" id="marks" role="group" aria-label="Scores, pick one to see which clips count">
+          <button type="button" aria-pressed="true"><b>85.15%</b> accuracy</button>
+          <button type="button" aria-pressed="false"><b>82.54%</b> precision</button>
+          <button type="button" aria-pressed="false"><b>87.15%</b> recall</button>
+          <button type="button" aria-pressed="false"><b>84.78%</b> F1 score</button>
+        </div>
+        <p class="mark-why" id="mark-why" role="status">Of all 377 clips, it judged 321 right.</p>
       </div>
     </div>
   </article>

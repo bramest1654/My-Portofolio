@@ -241,7 +241,7 @@ h3 { font-size: clamp(30px, 3.300vw, 46px); font-weight: 850; line-height: 1.05;
 .limit { display: grid; place-items: center; width: clamp(92px, 8.600vw, 124px); aspect-ratio: 1; margin: 4px; padding-top: .12em; border: clamp(12px, 1.150vw, 16px) solid var(--red); border-radius: 50%; background: var(--white); box-shadow: 0 0 0 4px var(--white); font-size: clamp(40px, 3.900vw, 56px); font-weight: 900; line-height: 1; letter-spacing: -.04em; }
 
 /* A wall of security screens. The big one shows what the model gets, the small ones are the clips it was tested on. */
-.cctv { position: relative; background: var(--peach); overflow: hidden; overflow: clip; --panel: #10191e; --fight: #f4602f; --calm: #4fa8d8; }
+.cctv { position: relative; background: var(--peach); overflow: hidden; overflow: clip; --panel: #10191e; --fight: #f4602f; --calm: #4fa8d8; --lane: var(--ink); }
 .cctv .tools { color: var(--ink); }
 .cctv .what { text-wrap: balance; }
 .cctv .what span { display: inline-block; }
@@ -251,6 +251,7 @@ h3 { font-size: clamp(30px, 3.300vw, 46px); font-weight: 850; line-height: 1.05;
 .cctv-gets { grid-area: 2 / 1; align-self: end; padding-block: 40px 6px; }
 .cctv-result { grid-area: 3 / 1; align-self: start; padding-top: 40px; }
 .cctv-gets p + p, .cctv-result p + p { margin-top: 10px; }
+.cctv-result .go { margin-top: 14px; }
 .screen { grid-area: 1 / 2 / 3 / 3; display: grid; grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr) minmax(0, 1fr); padding: clamp(14px, 1.400vw, 20px) clamp(14px, 1.400vw, 20px) 0; border-radius: 28px 28px 0 0; background: var(--panel); color: var(--white); }
 .feed { position: relative; grid-column: 1 / -1; min-height: clamp(280px, 30vw, 430px); border-radius: 14px; overflow: hidden; background: #000; }
 .feed canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: ew-resize; }
@@ -283,6 +284,16 @@ h3 { font-size: clamp(30px, 3.300vw, 46px); font-weight: 850; line-height: 1.05;
 .tally b { display: block; font-size: 27px; font-weight: 850; line-height: 1.1; letter-spacing: -.02em; }
 html:not(.js) .screen, html:not(.js) .cctv-gets, html:not(.js) .wall svg { display: none; }
 html:not(.js) .wall { border-radius: 28px; }
+/* Four scores, all counted on the wall above. Picking one leaves only the clips it counts. */
+.marks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 24px; }
+.marks button { padding: 13px 14px 9px; border: 0; border-radius: 10px; background: #26363f; color: var(--white); font-size: 16px; font-weight: 550; line-height: 1.25; text-align: left; transition: background-color .2s, color .2s, transform .12s; }
+.marks button:hover { background: #31444e; }
+.marks button:active { transform: scale(.98); }
+.marks button[aria-pressed=true] { background: var(--yellow); color: var(--ink); }
+.marks b { display: block; font-size: clamp(21px, 1.900vw, 27px); font-weight: 850; line-height: 1.1; letter-spacing: -.02em; }
+.marks :focus-visible { outline-color: var(--white); }
+.mark-why { min-height: 1.5em; margin-top: 14px; }
+.wall [data-skip~=missed] .missed, .wall [data-skip~=alarm] .alarm, .wall [data-skip~=cleared] .cleared { opacity: .16; }
 .split:focus-visible { outline: none; }
 .split:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--white); outline-offset: 3px; }
 .split:focus-visible::-moz-range-thumb { outline: 3px solid var(--white); outline-offset: 3px; }
@@ -503,7 +514,8 @@ main { overflow-x: clip; }
   .plates { gap: 10px; }
   .plates button { font-size: clamp(13.500px, 4.350vw, 16.500px); }
   .verdict { gap: 14px; min-height: 104px; }
-  .tally { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tally, .marks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mark-why { min-height: 3em; }
   .sources { gap: 16px; align-items: center; margin-top: 26px; }
   .sources > div { display: contents; }
   .sources p + p { grid-column: 1 / -1; margin: 0; }

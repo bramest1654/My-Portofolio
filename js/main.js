@@ -183,7 +183,7 @@
     const CAST = {
       word: 'main h2, .projects h3',
       screen: '.browser, .anterin .phone, .buddy-phones .phone, .trio .phone',
-      sign: '.sleep, .plates button, .tabs button, .post, .film-nav button, .contact-copy .sign-btn',
+      sign: '.sleep, .plates button, .marks button, .tabs button, .post, .film-nav button, .contact-copy .sign-btn',
       hang: '.mirror, .board',
       stop: '.route li, .groups > div',
       dot: '.score, .eyes, .limit, .tally li',
@@ -492,6 +492,18 @@
       li.addEventListener('pointerenter', () => { svg.dataset.show = li.dataset.group; });
       li.addEventListener('pointerleave', () => { delete svg.dataset.show; });
     }
+    // Every score is a share of the wall: which clips it leaves out, and what is left in plain words.
+    const SCORES = [
+      ['', 'Of all 377 clips, it judged 321 right.'],
+      ['missed cleared', 'Of the 189 clips it called a fight, 156 really were one.'],
+      ['alarm cleared', 'Of the 179 real fights, it caught 156.'],
+      ['cleared', 'Precision and recall in one score. It only gets high when both are.'],
+    ];
+    const marks = $$('#marks button'), why = $('#mark-why');
+    marks.forEach((b, i) => b.addEventListener('click', () => {
+      marks.forEach(m => m.setAttribute('aria-pressed', m === b));
+      [svg.dataset.skip, why.textContent] = SCORES[i];
+    }));
   }
 
   /* ---------- Kansei: pick a game mode ---------- */

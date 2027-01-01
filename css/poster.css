@@ -15,6 +15,9 @@ p { max-width: 36em; margin: 14px 0 0; }
 @keyframes lane { to { background-position-x: 1320px; } }
 img { display: block; width: 100%; height: auto; margin-top: clamp(26px, 4vw, 44px); border: 6px solid #1e2b32; border-radius: 22px; background: #1e2b32; }
 .tall { max-width: 900px; }
-.free { border: 0; border-radius: 0; background: none; }
+/* Browser windows bring their own frame, so the picture stays bare. */
+figure { margin: clamp(32px, 5vw, 60px) 0 0; }
+figure img { margin: 0; border: 0; border-radius: 0; background: none; }
+figcaption { max-width: 36em; margin-top: 12px; font-weight: 550; }
 :focus-visible { outline: 3px solid #1e2b32; outline-offset: 3px; border-radius: 6px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }

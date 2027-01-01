@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bram, app developer and Computer Science student in Semarang</title>
-<meta name="description" content="Pande Gde Bramastha (Bram) studies Computer Science at BINUS University Semarang. See his car rental platform, driver safety app, health records app and racing game. Open to internships from February 2027.">
+<meta name="description" content="Pande Gde Bramastha (Bram) studies Computer Science at BINUS University Semarang. See his car rental platform, driver safety app, computer vision research and racing game. Open to internships from February 2027.">
 <meta name="theme-color" content="#6ac3e9">
 <link rel="canonical" href="https://bramasthanarendra.com/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -70,8 +70,8 @@
 
 <section class="projects" id="projects" aria-labelledby="projects-title">
   <div class="wrap">
-    <h2 id="projects-title">Seven projects. Four have wheels.</h2>
-    <p class="lead">All of them are from 2026. Six with a team, one on my own.</p>
+    <h2 id="projects-title">Eight projects. Four have wheels.</h2>
+    <p class="lead">All of them are from 2026. Seven with a team, one on my own.</p>
   </div>
 
   <article class="anterin wrap" aria-labelledby="anterin-title">
@@ -132,7 +132,7 @@
       <div class="omni-copy">
         <h3 id="omni-title">OmniCTI</h3>
         <p class="what">A checkpoint for links and websites you don’t trust.</p>
-        <p>Six of us built it for our Software Engineering course. I did the background research, the documentation and the testing, while my teammates wrote the main code. It knows the tricks fake links use: a swapped letter, a borrowed bank name, a hidden destination. A Random Forest model looks at the link as well.</p>
+        <p>We built it as a team for our Software Engineering course. I did the background research, the documentation and the testing, while my teammates wrote the main code. It knows the tricks fake links use: a swapped letter, a borrowed bank name, a hidden destination. A Random Forest model looks at the link as well.</p>
         <p class="tools">Go, Python, scikit-learn, Gemini API, Docker</p>
         <p class="go"><a href="https://omnicti-web.vercel.app/phishing">Check a link yourself</a> <a href="https://github.com/AllenGTx/omnicti-web">Team code on GitHub</a></p>
       </div>
@@ -212,6 +212,44 @@
     </div>
   </article>
 
+  <article class="cctv" id="cctv" aria-labelledby="cctv-title">
+    <div class="wrap cctv-grid">
+      <div class="cctv-copy">
+        <h3 id="cctv-title">Violent Action Detection</h3>
+        <p class="what">Our research question: can a camera notice a fight without seeing faces?</p>
+        <p>Nobody stays sharp after hours of watching security cameras. Lawrence Nathaniel and I studied this together for our Research Methodology course, with Dimas Elang Setyoko and Muhammad Rizki Nur Majiid as supervisors. I worked on the background, the method and the poster, and on the experiments in Google Colab: preparing the clips, training the models and testing them.</p>
+        <p class="tools">Python, PyTorch, YOLOv8, MobileNetV2, OpenCV, Google Colab</p>
+      </div>
+
+      <div class="screen" id="screen">
+        <div class="feed"><canvas id="feed" role="img" aria-label="A drawing of two people. First they give each other a high five, then they shove each other. Left of a line you see the joints of one person, right of it only colours where something moves"></canvas><p class="tag" id="tag" aria-hidden="true">Not a fight</p></div>
+        <input class="split" id="split" type="range" min="0" max="100" value="50" aria-label="Move the line between joints and motion">
+        <p><b>Joints</b> found by YOLOv8</p>
+        <p><b>Motion</b> measured with OpenCV</p>
+      </div>
+
+      <div class="cctv-gets">
+        <p class="what"><span>You can’t tell who these two are.</span> <span>Neither can the model.</span></p>
+        <p>This drawing shows all that our hybrid <span class="keep">GCN-CNN</span> model gets: 17 joints of one person, and how everything moves from one frame to the next. Drag the line to compare them.</p>
+      </div>
+
+      <div class="cctv-result">
+        <p class="what">It judged 321 of 377 clips right.</p>
+        <p>That is 85.15%, on real surveillance clips from the <span class="keep">RWF-2000</span> dataset that we kept out of the training. A larger 3D network we trained to compare reached 88.86%, but its file is seven times the size.</p>
+      </div>
+
+      <div class="wall" id="wall">
+        <svg id="clips" viewBox="0 0 692 230" role="img" aria-label="377 small screens, one for each clip. The model was wrong about 56 of them"></svg>
+        <ul class="tally" id="tally">
+          <li data-group="caught"><b>156</b> fights caught</li>
+          <li data-group="missed"><b>23</b> fights missed</li>
+          <li data-group="alarm"><b>33</b> false alarms</li>
+          <li data-group="cleared"><b>165</b> calm clips left alone</li>
+        </ul>
+      </div>
+    </div>
+  </article>
+
   <div class="blocks">
     <article class="block kansei" id="kansei" aria-labelledby="kansei-title">
       <div class="shots">
@@ -274,7 +312,7 @@
       </svg>
       <div class="block-copy">
         <h3 id="garage-title">Still in the garage</h3>
-        <p>Violence detection that reads body movement from video, and a smart air pollution detector on Arduino. Both are coming soon.</p>
+        <p>A smart air pollution detector on Arduino. Coming soon.</p>
       </div>
     </article>
   </div>
@@ -286,7 +324,7 @@
     <div>
       <h2 id="about-title">Who’s driving</h2>
       <p class="big">I’m Pande Gde Bramastha Narendra Kusuma Suyitna, but Bram is fine. I’m in my third year, in the Mobile and Game Technology stream.</p>
-      <p>I like cars, which explains four of the seven projects. Once a month I also help a Posyandu, a community health post, with its data. After I graduate in 2028 I want to go on to a master’s degree.</p>
+      <p>I like cars, which explains four of the eight projects. Once a month I also help a Posyandu, a community health post, with its data. After I graduate in 2028 I want to go on to a master’s degree.</p>
     </div>
   </div>
 
@@ -310,7 +348,7 @@
         <li><h3>2018</h3><p><b>SMP Kesatrian 2 Semarang</b>Junior high school, until 2021.</p></li>
         <li><h3>2021</h3><p><b>SMA Negeri 6 Semarang</b>Senior high school, until 2024.</p></li>
         <li><h3>2024</h3><p><b>BINUS University</b>Started Computer Science in Semarang, and joined KMH, HIMTI and IMCB.</p></li>
-        <li><h3>2026</h3><p><b>Seven projects in one year</b>Anterin went online, and Driving Buddy became my capstone.</p></li>
+        <li><h3>2026</h3><p><b>Eight projects in one year</b>Anterin went online, and Driving Buddy became my capstone.</p></li>
         <li class="open"><h3>February 2027</h3><p><b>An internship</b>In data, backend or mobile development. This stop is still open.</p></li>
         <li><h3>2028</h3><p><b>Graduation</b>Bachelor of Computer Science.</p></li>
       </ol>
@@ -370,6 +408,7 @@
 </footer>
 
 <script src="js/scene.js"></script>
+<script src="js/people.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

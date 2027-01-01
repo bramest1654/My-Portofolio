@@ -186,7 +186,7 @@
       sign: '.sleep, .plates button, .tabs button, .post, .film-nav button, .contact-copy .sign-btn',
       hang: '.mirror, .board',
       stop: '.route li, .groups > div',
-      dot: '.score, .eyes, .limit',
+      dot: '.score, .eyes, .limit, .tally li',
     };
 
     const waiting = new Map();
@@ -212,6 +212,9 @@
 
     // Kansei opens like a shutter.
     hold($('.shots'), el => el.animate({ clipPath: FIRM.map(p => `inset(${(46 * (1 - p)).toFixed(2)}% ${(40 * (1 - p)).toFixed(2)}% round ${Math.max(0, 70 * (1 - p)).toFixed(1)}px)`) }, 900));
+
+    // The security screen switches on from the middle.
+    hold($('.feed'), el => el.animate({ clipPath: FIRM.map(p => `inset(${(49.6 * (1 - p)).toFixed(2)}% 0 round 14px)`) }, 700));
 
     // ReadyToPark: the bays are painted, the photo pulls in, the app finds every spot, and the phone shows the count.
     // These are the 52 boxes the app drew on this photo, as left, top, right, bottom. A star marks a free spot.
@@ -399,6 +402,96 @@
     const size = new ResizeObserver(() => build()); size.observe(section); size.observe(copy);
     if (calm) { clock = 1.900; place(); }
     else whileVisible(svg, dt => { clock += dt; if (clock > 7.200) clock = 0; place(); });
+  }
+
+  /* ---------- Violent Action Detection: two people, the way the model gets them ---------- */
+  {
+    const feed = $('#feed'), c = feed.getContext('2d'), range = $('#split'), tag = $('#tag');
+    const { W, H, BONES, FRAMES, SECONDS, STILL, CLIPS } = People;
+    // Like the real thing: 59 frames from every five-second clip, and optical flow on a small picture.
+    const flow = document.createElement('canvas'), f = flow.getContext('2d'), SMALL = .25;
+    flow.width = W * SMALL; flow.height = H * SMALL;
+    let clip = 0, clock = STILL, frame = -1, people, before, split = 50, drawn = -1, sweep = 0;
+
+    const pose = k => { people = People.joints(clip, k * SECONDS / (FRAMES - 1)); before = k ? People.joints(clip, (k - 1) * SECONDS / (FRAMES - 1)) : people; };
+    // The direction is the hue and the speed is the brightness, the same code OpenCV's example uses.
+    const paint = (v, top) => {
+      const h = (Math.atan2(v[1], v[0]) * 180 / Math.PI + 360) % 360 / 60, x = 1 - Math.abs(h % 2 - 1), b = 255 * clamp(Math.hypot(...v) / top, 0, 1) ** .55;
+      const rgb = [[1, x, 0], [x, 1, 0], [0, 1, x], [0, x, 1], [x, 0, 1], [1, 0, x]][Math.floor(h) % 6]; return `rgb(${rgb.map(u => Math.round(u * b))})`;
+    };
+    function motion() {
+      f.setTransform(1, 0, 0, 1, 0, 0); f.fillStyle = '#000'; f.fillRect(0, 0, flow.width, flow.height); f.setTransform(SMALL, 0, 0, SMALL, 0, 0);
+      f.lineCap = f.lineJoin = 'round';
+      const speeds = people.map((p, n) => p.map((q, i) => [q[0] - before[n][i][0], q[1] - before[n][i][1]]));
+      const top = Math.max(1.6, ...speeds.flat().map(v => Math.hypot(...v)));
+      people.forEach((p, n) => {
+        const v = speeds[n];
+        const limb = (a, b, width) => {
+          const g = f.createLinearGradient(...p[a], ...p[b]); g.addColorStop(0, paint(v[a], top)); g.addColorStop(1, paint(v[b], top));
+          f.strokeStyle = g; f.lineWidth = width; f.beginPath(); f.moveTo(...p[a]); f.lineTo(...p[b]); f.stroke();
+        };
+        const [farSide, nearSide] = p[5][0] > p[6][0] === n < 1 ? [0, 1] : [1, 0];
+        for (const s of [farSide, nearSide]) { limb(11 + s, 13 + s, 30); limb(13 + s, 15 + s, 23); }
+        limb(5 + farSide, 7 + farSide, 20); limb(7 + farSide, 9 + farSide, 17);
+        for (const s of [0, .25, .5, .75, 1]) {           // the trunk, from side to side
+          const a = [mix(p[5][0], p[6][0], s), mix(p[5][1], p[6][1], s)], b = [mix(p[11][0], p[12][0], s), mix(p[11][1], p[12][1], s)];
+          const g = f.createLinearGradient(...a, ...b); g.addColorStop(0, paint(v[5], top)); g.addColorStop(1, paint(v[11], top));
+          f.strokeStyle = g; f.lineWidth = 26; f.beginPath(); f.moveTo(...a); f.lineTo(...b); f.stroke();
+        }
+        f.fillStyle = paint(v[0], top); f.beginPath(); f.arc(...p.head, 25, 0, 7); f.fill();
+        limb(5 + nearSide, 7 + nearSide, 20); limb(7 + nearSide, 9 + nearSide, 17);
+      });
+    }
+    function draw() {
+      const w = feed.width, h = feed.height, z = Math.min(Math.max(w / W, h / 345), w / 440), line = split / 100 * w, floor = h - Math.max(0, h - 345 * z) * .4, place = () => c.setTransform(z, 0, 0, z, (w - W * z) / 2, floor - 382 * z);
+      c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h);
+      c.save(); c.beginPath(); c.rect(line, 0, w - line, h); c.clip(); place(); c.imageSmoothingQuality = 'high'; c.drawImage(flow, 0, 0, W, H); c.restore();
+      c.save(); c.beginPath(); c.rect(0, 0, line, h); c.clip(); place(); c.lineCap = 'round';
+      [...people].reverse().forEach((p, n) => {           // the second person is there, but the model only follows one
+        c.globalAlpha = n ? 1 : .26; c.strokeStyle = '#fff'; c.lineWidth = 4.5; c.beginPath();
+        for (const [a, b] of BONES) { c.moveTo(...p[a]); c.lineTo(...p[b]); } c.stroke();
+        c.fillStyle = n ? '#ffc629' : '#fff'; for (const q of p) { c.beginPath(); c.arc(...q, 6.5, 0, 7); c.fill(); }
+      });
+      c.restore(); c.setTransform(1, 0, 0, 1, 0, 0);
+      const thick = Math.max(3, w / 190); c.fillStyle = '#ffc629'; c.fillRect(line - thick / 2, 0, thick, h); drawn = split;
+    }
+    const show = k => { if (k !== frame) { frame = k; pose(k); motion(); drawn = -1; } if (drawn !== split) draw(); };
+    const size = () => { const r = feed.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); feed.width = Math.round(r.width * d); feed.height = Math.round(r.height * d); drawn = -1; show(Math.max(0, frame)); };
+    frame = Math.round(clock / SECONDS * (FRAMES - 1)); pose(frame); motion(); new ResizeObserver(size).observe(feed); size();
+
+    const slide = (value, by) => { split = clamp(value, 0, 100); range.value = split; range.setAttribute('aria-valuetext', `${Math.round(split)}% joints, ${100 - Math.round(split)}% motion`); if (by) sweep = 0; show(frame); };
+    range.addEventListener('input', () => slide(+range.value, 1));
+    const point = e => { const r = feed.getBoundingClientRect(); slide((e.clientX - r.left) / r.width * 100, 1); };
+    let from = null;       // a finger that goes up or down is scrolling the page, so the line waits for a sideways move
+    feed.addEventListener('pointerdown', e => { if (e.button) return; feed.setPointerCapture(e.pointerId); from = { x: e.clientX, y: e.clientY, on: e.pointerType === 'mouse' }; if (from.on) point(e); });
+    feed.addEventListener('pointermove', e => { if (!from) return; const x = Math.abs(e.clientX - from.x); from.on ||= x > 7 && x > Math.abs(e.clientY - from.y); if (from.on) point(e); });
+    for (const type of ['pointerup', 'pointercancel']) feed.addEventListener(type, () => { from = null; });
+    slide(50);
+
+    if (!calm) {
+      // The line comes in from the right and stops halfway, so everyone sees that it moves.
+      if (feed.getBoundingClientRect().top > innerHeight) { slide(100); once(feed, () => { if (split === 100) sweep = 1; }, .6); }
+      whileVisible(feed, dt => {
+        clock += dt;
+        if (clock >= SECONDS) { clock = 0; clip = 1 - clip; frame = -1; tag.textContent = CLIPS[clip].fight ? 'Fight' : 'Not a fight'; tag.classList.toggle('fight', CLIPS[clip].fight); }
+        if (sweep > 0) { sweep = Math.max(0, sweep - dt / 1.3); split = 50 + 50 * (1 - easeOut(1 - sweep)); range.value = split; }
+        show(Math.min(FRAMES - 1, Math.floor(clock / SECONDS * FRAMES)));
+      }, '0px');
+    }
+  }
+
+  /* ---------- Violent Action Detection: one small screen for every clip in the test ---------- */
+  {
+    // Counted in the evaluation of the model on the poster: 29 columns of 13 make exactly 377.
+    const GROUPS = [['caught', 156], ['missed', 23], ['alarm', 33], ['cleared', 165]], ROWS = 13;
+    const svg = $('#clips'), order = GROUPS.flatMap(([name, n]) => Array(n).fill(name)), columns = [];
+    order.forEach((name, i) => { const hollow = name === 'missed' || name === 'alarm' ? 1.5 : 0; (columns[Math.floor(i / ROWS)] ??= []).push(`<rect class="${name}" x="${Math.floor(i / ROWS) * 24 + hollow}" y="${i % ROWS * 18 + hollow}" width="${20 - hollow * 2}" height="${14 - hollow * 2}" rx="${hollow ? 2 : 3}"/>`); });
+    svg.innerHTML = columns.map((cells, i) => `<g style="transition-delay:${i * 32}ms">${cells.join('')}</g>`).join('');
+    if (calm) svg.classList.add('seen'); else once(svg, () => svg.classList.add('seen'), .4);
+    for (const li of $$('#tally li')) {
+      li.addEventListener('pointerenter', () => { svg.dataset.show = li.dataset.group; });
+      li.addEventListener('pointerleave', () => { delete svg.dataset.show; });
+    }
   }
 
   /* ---------- Kansei: pick a game mode ---------- */
